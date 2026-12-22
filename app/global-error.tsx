@@ -30,7 +30,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
         <p style={{ color: '#374151', fontSize: '15px' }}>Algo salió mal.</p>
         <button
           onClick={reset}
-          style={{ background: '#582285', color: '#fff', border: 'none', padding: '10px 24px', cursor: 'pointer', fontSize: '13px' }}
+          style={{ background: '#0b6b3a', color: '#fff', border: 'none', padding: '10px 24px', cursor: 'pointer', fontSize: '13px' }}
         >
           Intentar de nuevo
         </button>

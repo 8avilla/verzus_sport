@@ -1,5 +1,6 @@
 import { getDb } from '@/lib/mongodb';
 import ConfigForm from './ConfigForm';
+import { BRAND } from '@/lib/brand';
 
 interface Settings {
   announcement: { text: string; enabled: boolean };
@@ -24,15 +25,15 @@ interface Settings {
 }
 
 const DEFAULT: Settings = {
-  announcement: { text: 'Colección Oficial · Envíos a toda Colombia · Pago Seguro con Bold · Productos Originales', enabled: true },
-  whatsapp: '3128977257',
+  announcement: { text: 'Camisetas alusivas al fútbol colombiano · Envíos a toda Colombia · Pago Seguro con Bold', enabled: true },
+  whatsapp: '3002493031',
   instagram: '',
   tiktok: '',
   facebook: '',
   storeInfo: {
-    name: 'Maro Creaciones',
-    description: 'La tienda oficial de Maro Creaciones.',
-    logoUrl: '/logo.png',
+    name: BRAND.name,
+    description: `${BRAND.name} — ${BRAND.tagline}.`,
+    logoUrl: BRAND.logo,
   },
   shipping: {
     baseCost: 15000,

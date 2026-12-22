@@ -237,12 +237,15 @@ async function getDataUncached() {
 
     db.collection('products').countDocuments({ active: { $ne: false } }),
 
-    // Stock bajo (1-3 unidades)
+    // Stock bajo (1-3 unidades, incluye detalle por talla/combinación si usa variantStock)
     db.collection('products').find({
       stockTracked: true,
-      stock: { $lte: 3, $gt: 0 },
       active: { $ne: false },
-    }).project({ name: 1, stock: 1 }).limit(5).toArray(),
+      $or: [
+        { stock: { $lte: 3, $gt: 0 } },
+        { variantStock: { $exists: true } },
+      ],
+    }).project({ name: 1, stock: 1, variantStock: 1 }).limit(15).toArray(),
 
     // Sin stock
     db.collection('products').countDocuments({
@@ -401,9 +404,23 @@ async function getDataUncached() {
     alerts.push({ level: 'warn', text: `${outOfStockProducts} producto${outOfStockProducts > 1 ? 's' : ''} sin stock — revisar inventario` });
   if (convDropPct !== null && convDropPct <= -20)
     alerts.push({ level: 'warn', text: `Conversión checkout→pago cayó ${Math.abs(convDropPct)}% esta semana vs la anterior — posibles errores de pago`, href: '/admin/analiticas' });
-  if (lowStockProducts.length > 0) {
-    const names = lowStockProducts.map((p) => `${p.name as string} (${p.stock as number})`).join(', ');
-    alerts.push({ level: 'info', text: `Stock bajo: ${names}` });
+  const lowVariantItems: string[] = [];
+  for (const p of lowStockProducts) {
+    const vs = p.variantStock as Record<string, number> | undefined;
+    if (vs && Object.keys(vs).length > 0) {
+      for (const [k, qty] of Object.entries(vs)) {
+        if (typeof qty === 'number' && qty > 0 && qty <= 3) {
+          const label = k.split('|').map((part) => part.split(':')[1] || part).join(' · ');
+          lowVariantItems.push(`${p.name as string} [${label}] (${qty})`);
+        }
+      }
+    } else if (typeof p.stock === 'number' && p.stock > 0 && p.stock <= 3) {
+      lowVariantItems.push(`${p.name as string} (${p.stock as number})`);
+    }
+  }
+  if (lowVariantItems.length > 0) {
+    const preview = lowVariantItems.slice(0, 6).join(', ') + (lowVariantItems.length > 6 ? ` y ${lowVariantItems.length - 6} más` : '');
+    alerts.push({ level: 'info', text: `Reposición (≤ 3 uds): ${preview}` });
   }
 
   return {

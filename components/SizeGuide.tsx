@@ -1,134 +1,230 @@
 'use client';
 
-const SIZES = [
-  { talla: 'S',   pecho: '91 – 96',  largo: '67',  hombros: '40' },
-  { talla: 'M',   pecho: '97 – 102', largo: '69',  hombros: '42' },
-  { talla: 'L',   pecho: '103 – 108',largo: '71',  hombros: '44' },
-  { talla: 'XL',  pecho: '109 – 115',largo: '73',  hombros: '46' },
-  { talla: 'XXL', pecho: '116 – 122',largo: '75',  hombros: '48' },
-];
+import { useState, useMemo } from 'react';
 
-const STEPS = [
-  {
-    num: '01',
-    title: 'Pecho',
-    desc: 'Pasa la cinta métrica por la parte más ancha del pecho, justo por debajo de las axilas. Mantén los brazos relajados.',
-  },
-  {
-    num: '02',
-    title: 'Largo',
-    desc: 'Mide desde el punto más alto del hombro hasta donde deseas que llegue la camiseta. Mantén la cinta recta y sin tensión.',
-  },
-  {
-    num: '03',
-    title: 'Hombros',
-    desc: 'Mide de costura a costura por la espalda. Es el ancho que va desde un hombro hasta el otro en línea recta.',
-  },
-];
+type FitTab = 'hombre' | 'mujer';
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '573128977257';
+const TABLES: Record<FitTab, { label: string; note: string; rows: { talla: string; pecho: string; largo: string; hombros: string }[] }> = {
+  hombre: {
+    label: 'Hombre',
+    note: 'Corte normal, pide la talla que usas siempre.',
+    rows: [
+      { talla: 'S',   pecho: '91 a 96',   largo: '69', hombros: '42' },
+      { talla: 'M',   pecho: '97 a 102',  largo: '71', hombros: '44' },
+      { talla: 'L',   pecho: '103 a 109', largo: '73', hombros: '46' },
+      { talla: 'XL',  pecho: '110 a 116', largo: '75', hombros: '48' },
+      { talla: 'XXL', pecho: '117 a 124', largo: '77', hombros: '50' },
+    ],
+  },
+  mujer: {
+    label: 'Mujer',
+    note: 'Corte más ajustado en cintura y hombros.',
+    rows: [
+      { talla: 'XS', pecho: '78 a 83',  largo: '60', hombros: '35' },
+      { talla: 'S',  pecho: '84 a 89',  largo: '62', hombros: '37' },
+      { talla: 'M',  pecho: '90 a 95',  largo: '64', hombros: '39' },
+      { talla: 'L',  pecho: '96 a 102', largo: '66', hombros: '41' },
+      { talla: 'XL', pecho: '103 a 110',largo: '68', hombros: '43' },
+    ],
+  },
+};
+
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '573002493031';
+
+function estimateSize(fit: FitTab, heightCm: number, weightKg: number, loose: boolean): string {
+  const score = (weightKg - 45) * 0.65 + (heightCm - 155) * 0.35 + (loose ? 4 : 0);
+  if (fit === 'mujer') {
+    if (score < 12) return 'XS';
+    if (score < 21) return 'S';
+    if (score < 30) return 'M';
+    if (score < 39) return 'L';
+    return 'XL';
+  }
+  if (score < 20) return 'S';
+  if (score < 29) return 'M';
+  if (score < 38) return 'L';
+  if (score < 47) return 'XL';
+  return 'XXL';
+}
 
 export default function SizeGuide() {
+  const [fit, setFit] = useState<FitTab>('hombre');
+  const [height, setHeight] = useState<number>(175);
+  const [weight, setWeight] = useState<number>(74);
+  const [preferLoose, setPreferLoose] = useState(false);
+
+  const current = TABLES[fit];
+  const recommended = useMemo(
+    () => estimateSize(fit, height, weight, preferLoose),
+    [fit, height, weight, preferLoose]
+  );
+
   function openWhatsApp() {
     window.open(
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola, necesito ayuda para encontrar mi talla en Maro Creaciones.')}`,
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola, mido ${height}cm y peso ${weight}kg. ¿Me confirman si mi talla ideal en Verzus Sport es ${recommended}?`)}`,
       '_blank',
       'noopener,noreferrer',
     );
   }
 
   return (
-    <section id="tallas" className="border-t border-gray-100 bg-gray-50/60 py-16 px-4 sm:px-6">
-      <div className="max-w-4xl mx-auto flex flex-col gap-12">
-
-        {/* Header */}
-        <div className="text-center">
-          <p className="text-[10px] uppercase tracking-[0.22em] text-brand-600 font-semibold mb-4">
-            <span className="mr-2">✦</span>Guía de tallas
-          </p>
-          <h2 className="text-4xl sm:text-5xl leading-tight text-black mb-4">
-            Encuentra tu talla<br className="hidden sm:block" /> con confianza
+    <section id="tallas" className="border-t border-neutral-200 bg-white py-16 px-5 sm:px-6">
+      <div className="max-w-4xl mx-auto flex flex-col gap-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <h2 className="text-4xl sm:text-5xl uppercase font-extrabold leading-none text-[#090b0e]">
+            Guía de tallas
           </h2>
-          <p className="text-sm text-gray-500 font-light max-w-md mx-auto leading-relaxed">
-            Tres medidas son todo lo que necesitas. Toma tu cinta métrica y sigue
-            estos pasos antes de elegir tu prenda.
-          </p>
+          {/* Control segmentado Hombre / Mujer */}
+          <div className="inline-flex rounded-lg border border-neutral-300 bg-neutral-100 p-0.5 self-start sm:self-auto" role="tablist" aria-label="Tipo de corte">
+            {(Object.keys(TABLES) as FitTab[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={fit === key}
+                onClick={() => setFit(key)}
+                className={`px-4 py-1.5 rounded-md text-sm font-semibold transition-colors duration-150 cursor-pointer ${
+                  fit === key
+                    ? 'bg-[#090b0e] text-white'
+                    : 'text-neutral-600 hover:text-[#090b0e]'
+                }`}
+              >
+                {TABLES[key].label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Cómo medirse */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {STEPS.map(step => (
-            <div 
-              key={step.num} 
-              className="bg-white border border-gray-100 hover:border-red-100 hover:shadow-lg hover:-translate-y-1 rounded-xl p-6 flex flex-col gap-3 transition-all duration-350 ease-out group/step"
-            >
-              <span className="text-[10px] uppercase tracking-[0.2em] text-brand-600 font-semibold group-hover/step:tracking-[0.25em] transition-all duration-300">
-                {step.num}
-              </span>
-              <p className="text-base font-medium text-black transition-colors duration-300 group-hover/step:text-brand-600" style={{ fontFamily: 'var(--font-dm-serif)' }}>
-                {step.title}
+        {/* Calculadora de talla */}
+        <div className="rounded-xl bg-[#090b0e] text-white p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div className="md:col-span-8 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-[#e5d29c]">
+                ¿Qué talla pedir?
               </p>
-              <p className="text-xs text-gray-500 font-light leading-relaxed">
-                {step.desc}
-              </p>
+              <label className="inline-flex items-center gap-2 text-sm text-neutral-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={preferLoose}
+                  onChange={(e) => setPreferLoose(e.target.checked)}
+                  className="accent-[#c8a44d] w-4 h-4 rounded cursor-pointer"
+                />
+                <span>Me gusta más suelta</span>
+              </label>
             </div>
-          ))}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <label className="block space-y-1.5">
+                <div className="flex justify-between text-sm">
+                  <span className="text-neutral-400">Estatura</span>
+                  <span className="font-semibold text-white tabular-nums">{height} cm</span>
+                </div>
+                <input
+                  type="range"
+                  min={150}
+                  max={200}
+                  value={height}
+                  onChange={(e) => setHeight(Number(e.target.value))}
+                  className="w-full accent-[#c8a44d] cursor-pointer"
+                />
+              </label>
+
+              <label className="block space-y-1.5">
+                <div className="flex justify-between text-sm">
+                  <span className="text-neutral-400">Peso</span>
+                  <span className="font-semibold text-white tabular-nums">{weight} kg</span>
+                </div>
+                <input
+                  type="range"
+                  min={45}
+                  max={120}
+                  value={weight}
+                  onChange={(e) => setWeight(Number(e.target.value))}
+                  className="w-full accent-[#c8a44d] cursor-pointer"
+                />
+              </label>
+            </div>
+          </div>
+
+          <div className="md:col-span-4 md:border-l md:border-white/15 md:pl-6 flex flex-col items-center justify-center text-center py-2">
+            <span className="text-sm text-neutral-400">
+              Talla sugerida ({current.label})
+            </span>
+            <span
+              className="text-5xl font-bold text-[#e5d29c] leading-none mt-1 tabular-nums"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {recommended}
+            </span>
+          </div>
         </div>
 
-        {/* Tabla de tallas */}
-        <div className="overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-xs">
-          <table className="w-full text-sm">
+        <p className="text-sm text-neutral-600">{current.note}</p>
+
+        {/* Tabla de medidas */}
+        <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+          <table className="w-full text-sm tabular-nums">
             <thead>
-              <tr className="border-b border-gray-100 bg-gray-50/30">
-                <th className="text-left px-3 sm:px-5 py-3 sm:py-3.5 text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.18em] text-gray-400 font-semibold">
+              <tr className="border-b border-neutral-200 bg-[#090b0e] text-white">
+                <th className="text-left px-4 sm:px-5 py-3 text-sm font-semibold text-[#e5d29c]">
                   Talla
                 </th>
-                <th className="text-left px-3 sm:px-5 py-3 sm:py-3.5 text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.18em] text-gray-400 font-semibold">
+                <th className="text-left px-4 sm:px-5 py-3 text-sm font-semibold text-neutral-200">
                   Pecho (cm)
                 </th>
-                <th className="text-left px-3 sm:px-5 py-3 sm:py-3.5 text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.18em] text-gray-400 font-semibold">
+                <th className="text-left px-4 sm:px-5 py-3 text-sm font-semibold text-neutral-200">
                   Largo (cm)
                 </th>
-                <th className="text-left px-3 sm:px-5 py-3 sm:py-3.5 text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.18em] text-gray-400 font-semibold">
+                <th className="text-left px-4 sm:px-5 py-3 text-sm font-semibold text-neutral-200">
                   Hombros (cm)
                 </th>
               </tr>
             </thead>
             <tbody>
-              {SIZES.map((row, i) => (
-                <tr
-                  key={row.talla}
-                  className={`border-b border-gray-50 last:border-0 transition-colors duration-200 hover:bg-red-50/20 group/row ${
-                    i % 2 === 0 ? '' : 'bg-gray-50/25'
-                  }`}
-                >
-                  <td className="px-3 sm:px-5 py-3 sm:py-3.5 font-semibold text-black group-hover/row:text-brand-600 transition-colors tracking-wide">
-                    {row.talla}
-                  </td>
-                  <td className="px-3 sm:px-5 py-3 sm:py-3.5 text-gray-600 group-hover/row:text-gray-900 transition-colors font-light">{row.pecho}</td>
-                  <td className="px-3 sm:px-5 py-3 sm:py-3.5 text-gray-600 group-hover/row:text-gray-900 transition-colors font-light">{row.largo}</td>
-                  <td className="px-3 sm:px-5 py-3 sm:py-3.5 text-gray-600 group-hover/row:text-gray-900 transition-colors font-light">{row.hombros}</td>
-                </tr>
-              ))}
+              {current.rows.map((row, i) => {
+                const isRec = row.talla === recommended;
+                return (
+                  <tr
+                    key={row.talla}
+                    className={`border-b border-neutral-100 last:border-0 transition-colors duration-150 ${
+                      isRec
+                        ? 'bg-[#c8a44d]/15'
+                        : i % 2 === 0
+                          ? 'bg-white hover:bg-neutral-50'
+                          : 'bg-[#f8f9fa] hover:bg-neutral-100/70'
+                    }`}
+                  >
+                    <td className="px-4 sm:px-5 py-3 font-bold text-[#090b0e]">
+                      {row.talla}
+                      {isRec && (
+                        <span className="ml-2 text-xs font-semibold text-[#8c6a1b]">
+                          (Sugerida)
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-4 sm:px-5 py-3 text-neutral-700">{row.pecho}</td>
+                    <td className="px-4 sm:px-5 py-3 text-neutral-700">{row.largo}</td>
+                    <td className="px-4 sm:px-5 py-3 text-neutral-700">{row.hombros}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
 
-        {/* Accesorios + CTA */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-2">
-          <p className="text-xs text-gray-400 leading-relaxed text-center sm:text-left max-w-xs">
-            Gorras, sombreros, manillas y vasos son{' '}
-            <span className="text-black font-medium">talla única</span>. Si tienes
-            dudas sobre algún producto, escríbenos.
+        {/* Asesoría */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-1">
+          <p className="text-sm text-neutral-600 text-center sm:text-left">
+            ¿Aún tienes dudas? Escríbenos por WhatsApp y te ayudamos a elegir.
           </p>
           <button
+            type="button"
             onClick={openWhatsApp}
-            className="shrink-0 border-2 border-black text-black hover:bg-black hover:text-white px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-[0.15em] transition-all duration-350 cursor-pointer active:scale-95 hover:shadow-md"
+            className="shrink-0 btn-brand px-6 py-3 rounded-lg text-sm font-semibold cursor-pointer"
           >
-            Consultar mi talla →
+            Preguntar por WhatsApp
           </button>
         </div>
-
       </div>
     </section>
   );

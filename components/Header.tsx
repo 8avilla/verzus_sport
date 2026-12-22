@@ -5,13 +5,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useCart } from '@/components/CartProvider';
-import SantaHat from '@/components/SantaHat';
 
 const NAV_LINKS = [
   { label: 'Colección', href: '#catalogo' },
   { label: 'Tallas',    href: '#tallas' },
   { label: 'Preguntas', href: '#faq' },
-  { label: 'Contacto',  href: '#contacto' },
 ];
 
 export default function Header() {
@@ -23,128 +21,134 @@ export default function Header() {
 
   useEffect(() => {
     function handleScroll() {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 36);
     }
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  return (
-    <header className={`sticky top-0 z-30 transition-all duration-300 ${
-      scrolled
-        ? 'bg-[#fbf3ee]/85 backdrop-blur-md shadow-sm'
-        : 'bg-[#fbf3ee]/90 backdrop-blur-sm'
-    }`}>
-      <div className={`relative max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between transition-all duration-300 ${
-        scrolled ? 'h-14' : 'h-16'
-      }`}>
+  const transparentTop = isHome && !scrolled && !menuOpen;
 
-        {/* Logo */}
+  return (
+    <header
+      className={`sticky top-0 z-30 text-white transition-colors duration-200 ease-out ${
+        transparentTop
+          ? 'bg-[#090b0e]'
+          : 'bg-[#090b0e]/95 backdrop-blur-md border-b border-white/10 shadow-lg'
+      }`}
+    >
+      <div className="relative max-w-7xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between">
+        {/* Marca */}
         <Link
           href="/"
-          onClick={e => { if (isHome) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }}
-          className="flex items-center shrink-0 cursor-pointer select-none hover:opacity-75 transition-opacity duration-200"
+          onClick={(e) => {
+            if (isHome) {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }}
+          className="flex items-center gap-2 shrink-0 cursor-pointer select-none transition-opacity duration-200 hover:opacity-85"
         >
-          <span className="relative inline-block">
-            <Image
-              src="/images/logo-maro-creaciones.png"
-              alt="Maro Creaciones"
-              height={484}
-              width={1166}
-              sizes="120px"
-              className="h-8 sm:h-9 lg:h-10 w-auto"
-              priority
-            />
-            <SantaHat />
+          <Image
+            src="/images/logo_verzus.svg"
+            alt="Verzus Sport"
+            height={887}
+            width={1774}
+            sizes="140px"
+            className="h-6 sm:h-7 w-auto brightness-0 invert"
+            priority
+          />
+          <span
+            className="text-xl sm:text-2xl italic font-extrabold tracking-wide text-[#c8a44d] leading-none -mt-0.5"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            Sport
           </span>
         </Link>
 
-        {/* Nav — desktop */}
-        <nav className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-8">
-          {NAV_LINKS.map(link => (
+        {/* Nav — desktop en una sola línea, >= 13px, sentence case */}
+        <nav className="hidden lg:flex items-center gap-8">
+          {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={isHome ? link.href : `/${link.href}`}
-              className="relative text-xs uppercase tracking-widest text-brand-700/80 hover:text-brand-600 transition-colors whitespace-nowrap py-1 group"
+              className="text-sm font-medium text-neutral-200 hover:text-[#e5d29c] transition-colors duration-150 whitespace-nowrap"
             >
               {link.label}
-              <span className="absolute bottom-0 left-0 w-full h-[1px] bg-brand-600 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
             </a>
           ))}
           <Link
             href="/seguimiento"
-            className="relative text-xs uppercase tracking-widest text-brand-700/80 hover:text-brand-600 transition-colors whitespace-nowrap py-1 group"
+            className="text-sm font-medium text-neutral-200 hover:text-[#e5d29c] transition-colors duration-150 whitespace-nowrap"
           >
             Mi pedido
-            <span className="absolute bottom-0 left-0 w-full h-[1px] bg-brand-600 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
           </Link>
         </nav>
 
-        {/* Derecha: hamburger (móvil) + carrito */}
+        {/* Derecha: menú móvil + carrito */}
         <div className="flex items-center gap-3">
-
-          {/* Hamburger — solo móvil/tablet */}
           <button
-            onClick={() => setMenuOpen(o => !o)}
-            className="lg:hidden flex flex-col justify-center items-center gap-[5px] w-8 h-8 shrink-0"
+            onClick={() => setMenuOpen((o) => !o)}
+            className="lg:hidden flex flex-col justify-center items-center gap-[5px] w-9 h-9 shrink-0 cursor-pointer"
             aria-label="Abrir menú"
             aria-expanded={menuOpen}
           >
-            <span className={`block h-px w-5 bg-black transition-all duration-200 origin-center ${menuOpen ? 'rotate-45 translate-y-[6px]' : ''}`} />
-            <span className={`block h-px w-5 bg-black transition-all duration-150 ${menuOpen ? 'opacity-0 scale-x-0' : ''}`} />
-            <span className={`block h-px w-5 bg-black transition-all duration-200 origin-center ${menuOpen ? '-rotate-45 -translate-y-[6px]' : ''}`} />
+            <span className={`block h-0.5 w-5 bg-white transition-transform duration-200 origin-center ${menuOpen ? 'rotate-45 translate-y-[7px]' : ''}`} />
+            <span className={`block h-0.5 w-5 bg-white transition-opacity duration-150 ${menuOpen ? 'opacity-0' : ''}`} />
+            <span className={`block h-0.5 w-5 bg-white transition-transform duration-200 origin-center ${menuOpen ? '-rotate-45 -translate-y-[7px]' : ''}`} />
           </button>
 
-          {/* Carrito */}
           <button
             onClick={openSidebar}
-            className="relative flex items-center gap-2 btn-brand px-3 sm:pl-4 sm:pr-5 py-2 rounded-full text-xs font-semibold uppercase tracking-wide shrink-0"
+            className="relative flex items-center gap-2 bg-[#c8a44d] hover:bg-[#d8b55d] text-[#090b0e] px-4 py-2 rounded-md text-sm font-bold shrink-0 cursor-pointer transition-colors duration-150 active:scale-95"
             aria-label={`Abrir carrito, ${totalItems} ítems`}
           >
             <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
                 d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"
               />
             </svg>
             <span className="hidden sm:inline">Carrito</span>
             {totalItems > 0 && (
-              <span className="bg-white text-brand-600 text-[10px] font-black rounded-full w-4 h-4 flex items-center justify-center leading-none">
+              <span
+                key={totalItems}
+                className="bg-[#090b0e] text-[#e5d29c] text-xs font-bold tabular-nums rounded-full min-w-[20px] h-5 px-1 flex items-center justify-center leading-none btn-cart-added"
+              >
                 {totalItems > 9 ? '9+' : totalItems}
               </span>
             )}
           </button>
-
         </div>
       </div>
-      <div className="gold-rule" aria-hidden="true" />
 
       {/* Menú móvil desplegable */}
-      <div
-        className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out border-t border-gray-100 ${
-          menuOpen ? 'max-h-64' : 'max-h-0'
-        }`}
-      >
-        <nav className="px-4 sm:px-6 py-3 flex flex-col">
-          {NAV_LINKS.map(link => (
-            <a
-              key={link.href}
-              href={isHome ? link.href : `/${link.href}`}
+      {menuOpen && (
+        <div className="lg:hidden border-t border-white/10 bg-[#090b0e]">
+          <nav className="px-5 py-3 flex flex-col">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={isHome ? link.href : `/${link.href}`}
+                onClick={() => setMenuOpen(false)}
+                className="py-3 text-sm font-medium text-neutral-200 hover:text-[#e5d29c] transition-colors border-b border-white/10"
+              >
+                {link.label}
+              </a>
+            ))}
+            <Link
+              href="/seguimiento"
               onClick={() => setMenuOpen(false)}
-              className="py-3 text-xs uppercase tracking-widest text-gray-500 hover:text-black transition-colors border-b border-gray-50 last:border-0"
+              className="py-3 text-sm font-medium text-neutral-200 hover:text-[#e5d29c] transition-colors"
             >
-              {link.label}
-            </a>
-          ))}
-          <Link
-            href="/seguimiento"
-            onClick={() => setMenuOpen(false)}
-            className="py-3 text-xs uppercase tracking-widest text-gray-500 hover:text-black transition-colors"
-          >
-            Mi pedido
-          </Link>
-        </nav>
-      </div>
+              Mi pedido
+            </Link>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }

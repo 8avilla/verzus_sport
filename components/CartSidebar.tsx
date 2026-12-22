@@ -49,28 +49,55 @@ export default function CartSidebar() {
       )}
 
       <aside
-        className={`fixed top-0 right-0 h-full w-full max-w-sm bg-white z-50 flex flex-col border-l-4 border-brand-600 transition-transform duration-300 ease-out ${isOpen ? 'translate-x-0' : 'translate-x-full'
+        className={`fixed top-0 right-0 h-full w-full max-w-sm bg-white z-50 flex flex-col border-l-2 border-[#c8a44d]/50 shadow-2xl transition-transform duration-300 ease-out ${isOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         aria-label="Carrito de compras"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-neutral-200 bg-[#090b0e] text-white">
           <div>
-            <h2 className="text-lg text-black italic font-semibold" style={{ fontFamily: 'var(--font-dm-serif)' }}>
+            <h2 className="text-2xl uppercase tracking-wide text-white font-bold" style={{ fontFamily: 'var(--font-display)' }}>
               Tu carrito
             </h2>
             {totalItems > 0 && (
-              <p className="text-[11px] uppercase tracking-widest text-gray-400 mt-0.5">
-                {totalItems} {totalItems === 1 ? 'ítem' : 'ítems'}
+              <p className="text-[10px] uppercase tracking-[0.18em] text-[#e5d29c] mt-0.5 font-semibold">
+                {totalItems} {totalItems === 1 ? 'ítem' : 'ítems'} · Despacho 24–48 h
               </p>
             )}
           </div>
-          <button onClick={closeSidebar} className="text-gray-400 hover:text-black transition-colors p-1" aria-label="Cerrar carrito">
+          <button onClick={closeSidebar} className="text-neutral-400 hover:text-white transition-colors p-1 cursor-pointer" aria-label="Cerrar carrito">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
+
+        {/* Franja de despacho + barra visual de envío */}
+        {items.length > 0 && (
+          <div className="px-6 py-3 bg-[#f8f9fa] border-b border-neutral-200 space-y-2">
+            <div className="text-[11px] text-neutral-700 flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2">
+                <span className={`w-2 h-2 rounded-full shrink-0 ${freeShipping ? 'bg-emerald-600' : 'bg-[#c8a44d]'}`} />
+                {freeShipping ? (
+                  <span>
+                    <strong className="text-emerald-700">Tienes envío gratis</strong> en este pedido
+                  </span>
+                ) : (
+                  <span>
+                    Envío a toda Colombia en <strong className="text-[#090b0e]">2 a 5 días</strong>
+                  </span>
+                )}
+              </span>
+            </div>
+            <div className="h-1.5 w-full bg-neutral-200 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  freeShipping ? 'bg-emerald-600 w-full' : 'bg-[#c8a44d] w-2/3'
+                }`}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Items */}
         <div className="flex-1 overflow-y-auto px-6 py-6">

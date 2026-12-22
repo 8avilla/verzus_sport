@@ -30,7 +30,7 @@ export async function POST(request: Request) {
 
     if (totalUsers === 0) {
       // Auto-seeding: Si no hay usuarios creados, permitimos crear el primero con ADMIN_PASSWORD
-      const defaultEmail = 'admin@marocreaciones.com';
+      const defaultEmail = 'admin@sport.verzus.co';
       const isDefaultAttempt = !email || email.toLowerCase() === defaultEmail;
       
       if (isDefaultAttempt && password === process.env.ADMIN_PASSWORD) {

@@ -52,6 +52,9 @@ export default async function AnaliticasPage({
     paymentErrorAgg,
     hourlyAgg,
     marginAgg,
+    teamEventsAgg,
+    teamOrdersAgg,
+    categoriesDocs,
   ] = await Promise.all([
 
     // Sesiones únicas por evento (eventos con sessionId)
@@ -159,6 +162,30 @@ export default async function AnaliticasPage({
         revenueWithCost: { $sum: { $multiply: ['$items.product.price', '$items.quantity'] } },
       }},
     ]).toArray(),
+
+    // Eventos por equipo/categoría
+    db.collection('analytics').aggregate([
+      { $match: { ...matchDate, event: { $in: ['product_view', 'add_to_cart'] }, 'meta.category': { $exists: true, $ne: '' } } },
+      { $group: { _id: { cat: '$meta.category', event: '$event' }, count: { $sum: 1 } } },
+    ]).toArray(),
+
+    // Ventas, unidades y margen por equipo/categoría
+    db.collection('orders').aggregate([
+      { $match: {
+        ...matchOrderDate,
+        status: { $in: ['CONFIRMADO', 'EN PREPARACIÓN', 'ENVIADO', 'ENTREGADO'] },
+        deleted: { $ne: true },
+      }},
+      { $unwind: '$items' },
+      { $group: {
+        _id: '$items.product.category',
+        units: { $sum: '$items.quantity' },
+        revenue: { $sum: { $multiply: ['$items.product.price', '$items.quantity'] } },
+        cost: { $sum: { $multiply: [{ $ifNull: ['$items.product.purchaseCost', 0] }, '$items.quantity'] } },
+      }},
+    ]).toArray(),
+
+    db.collection('categories').find({}, { projection: { name: 1, slug: 1 } }).sort({ order: 1, name: 1 }).toArray(),
   ]);
 
   // Combinar sesiones únicas con raw counts (usar sesiones donde existan, si no raw)
@@ -261,6 +288,42 @@ export default async function AnaliticasPage({
     count: hourlyMap[h] ?? 0,
   }));
 
+  // Tabla por equipo / categoría
+  const evMap: Record<string, { views: number; carts: number }> = {};
+  for (const row of teamEventsAgg as { _id: { cat: string; event: string }; count: number }[]) {
+    const slug = row._id.cat;
+    if (!evMap[slug]) evMap[slug] = { views: 0, carts: 0 };
+    if (row._id.event === 'product_view') evMap[slug].views += row.count;
+    if (row._id.event === 'add_to_cart') evMap[slug].carts += row.count;
+  }
+  const ordMap: Record<string, { units: number; revenue: number; cost: number }> = {};
+  for (const row of teamOrdersAgg as { _id: string; units: number; revenue: number; cost: number }[]) {
+    if (!row._id) continue;
+    ordMap[row._id] = { units: row.units, revenue: row.revenue, cost: row.cost };
+  }
+  const cats = categoriesDocs as unknown as { slug: string; name: string }[];
+  const allSlugs = new Set([
+    ...cats.map(c => c.slug),
+    ...Object.keys(evMap),
+    ...Object.keys(ordMap),
+  ]);
+  const catNames: Record<string, string> = Object.fromEntries(
+    cats.map(c => [c.slug, c.name])
+  );
+  const teamStats = [...allSlugs].map(slug => {
+    const ev = evMap[slug] ?? { views: 0, carts: 0 };
+    const ord = ordMap[slug] ?? { units: 0, revenue: 0, cost: 0 };
+    return {
+      slug,
+      name: catNames[slug] ?? slug,
+      views: ev.views,
+      carts: ev.carts,
+      units: ord.units,
+      revenue: ord.revenue,
+      margin: ord.revenue - ord.cost,
+    };
+  }).sort((a, b) => b.revenue - a.revenue || b.carts - a.carts);
+
   return (
     <AnaliticasClient
       periodo={periodo}
@@ -268,6 +331,7 @@ export default async function AnaliticasPage({
       funnel={funnel}
       daily={daily30}
       topProducts={topProducts}
+      teamStats={teamStats}
       abandonadosTotal={abandonadosAgg[0]?.total ?? 0}
       abandonadosCount={abandonadosAgg[0]?.count ?? 0}
       convDrop={convDrop}

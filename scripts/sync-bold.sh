@@ -1,10 +1,16 @@
 #!/bin/bash
 # Sincroniza estados y transacciones Bold automáticamente.
-# Agregar al crontab: */15 * * * * /var/www/maro/scripts/sync-bold.sh
+# Agregar al crontab: */15 * * * * /var/www/verzus_sport/scripts/sync-bold.sh
 
-BASE_URL="http://localhost:3090"
-SECRET="69a2d8697d65d471b2e3218c138bad3da32c948a86ce81993b26776f9e517c0c"
-LOG="/var/www/maro/logs/sync-bold.log"
+APP_DIR="${APP_DIR:-/var/www/verzus_sport}"
+ENV_FILE="$APP_DIR/.env.local"
+if [ -f "$ENV_FILE" ]; then
+  PORT="${PORT:-$(grep -E '^PORT=' "$ENV_FILE" | head -1 | cut -d= -f2- | tr -d '"'\''')}"
+  SECRET="${CRON_SECRET:-$(grep -E '^CRON_SECRET=' "$ENV_FILE" | head -1 | cut -d= -f2- | tr -d '"'\''')}"
+fi
+BASE_URL="${BASE_URL:-http://localhost:${PORT:-3095}}"
+LOG="${LOG:-$APP_DIR/logs/sync-bold.log}"
+mkdir -p "$(dirname "$LOG")"
 
 timestamp() { date '+%Y-%m-%d %H:%M:%S'; }
 

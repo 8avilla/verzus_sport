@@ -29,6 +29,7 @@ async function getProduct(id: string): Promise<AdminProduct | null> {
       popupImage: (doc.popupImage as string) ?? '',
       stock: (doc.stock as number | null) ?? null,
       stockTracked: doc.stockTracked === true,
+      variantStock: (doc.variantStock as Record<string, number> | undefined) ?? undefined,
       lastUnits: doc.lastUnits === true,
       purchaseCost: (doc.purchaseCost as number | undefined) ?? undefined,
     };

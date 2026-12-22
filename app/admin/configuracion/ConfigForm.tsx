@@ -272,7 +272,7 @@ export default function ConfigForm({ initial }: Props) {
                   value={settings.integrations?.adminEmail || ''}
                   onChange={e => updateNested('integrations', 'adminEmail', e.target.value)}
                   className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-black"
-                  placeholder="admin@marocreaciones.com"
+                  placeholder="admin@sport.verzus.co"
                 />
                 <p className="text-[10px] text-gray-400">Recibirá alertas de nuevas ventas (próximamente)</p>
               </div>
@@ -304,7 +304,7 @@ export default function ConfigForm({ initial }: Props) {
                   value={settings.instagram || ''}
                   onChange={e => setSettings(prev => ({ ...prev, instagram: e.target.value }))}
                   className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-black"
-                  placeholder="https://instagram.com/marocreaciones"
+                  placeholder="https://instagram.com/verzussport"
                 />
               </div>
 
@@ -315,7 +315,7 @@ export default function ConfigForm({ initial }: Props) {
                   value={settings.tiktok || ''}
                   onChange={e => setSettings(prev => ({ ...prev, tiktok: e.target.value }))}
                   className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-black"
-                  placeholder="https://tiktok.com/@marocreaciones"
+                  placeholder="https://tiktok.com/@verzussport"
                 />
               </div>
 
@@ -326,7 +326,7 @@ export default function ConfigForm({ initial }: Props) {
                   value={settings.facebook || ''}
                   onChange={e => setSettings(prev => ({ ...prev, facebook: e.target.value }))}
                   className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-black"
-                  placeholder="https://facebook.com/marocreaciones"
+                  placeholder="https://facebook.com/verzussport"
                 />
               </div>
             </div>

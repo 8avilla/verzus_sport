@@ -1,10 +1,11 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import AnnouncementBar from './AnnouncementBar';
 import Header from './Header';
-import CartSidebar from './CartSidebar';
-import Snowfall from './Snowfall';
+
+const CartSidebar = dynamic(() => import('./CartSidebar'), { ssr: false });
 
 interface Props {
   children: React.ReactNode;
@@ -22,7 +23,6 @@ export default function StoreShell({ children, announcement }: Props) {
       <AnnouncementBar text={announcement?.text} enabled={announcement?.enabled} />
       <Header />
       <CartSidebar />
-      <Snowfall />
       {children}
     </div>
   );

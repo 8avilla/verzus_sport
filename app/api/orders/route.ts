@@ -6,6 +6,7 @@ import { Order } from '@/types';
 import { checkAuth } from '@/lib/crypto';
 import { requireAdmin } from '@/lib/api-auth';
 import { fetchBoldVoucher, applyBoldOutcome } from '@/lib/bold-status';
+import { BRAND } from '@/lib/brand';
 
 /** Vista pública de un pedido (la ve quien conoce el número): sin datos de contacto completos ni internos. */
 function publicOrderView(order: Record<string, unknown>) {
@@ -47,6 +48,13 @@ export async function POST(request: Request) {
 
     // Este endpoint también lo usa el checkout público: solo un administrador puede fijar estado y canal.
     const isAdminCaller = !!(await checkAuth());
+    if (!isAdminCaller) {
+      const { checkStockAvailability } = await import('@/lib/stock');
+      const avail = await checkStockAvailability(db, items as import('@/types').OrderItem[]);
+      if (!avail.ok) {
+        return Response.json({ error: avail.error }, { status: 409 });
+      }
+    }
     let finalStatus = isAdminCaller ? status : undefined;
     if (!finalStatus) {
       finalStatus = paymentMethod === 'WHATSAPP' ? 'NUEVO PEDIDO' : 'PAGO PENDIENTE';
@@ -75,7 +83,7 @@ export async function POST(request: Request) {
 
     const timestamp = Math.floor(Date.now() / 1000);
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const orderId = `MARO-${timestamp}-${randomSuffix}`;
+    const orderId = `${BRAND.orderPrefix}-${timestamp}-${randomSuffix}`;
 
     const now = new Date();
     const orderDoc = {
@@ -193,6 +201,13 @@ export async function PUT(request: Request) {
       const { decrementStock } = await import('@/lib/stock');
       await decrementStock(db, prevOrder.items as import('@/types').OrderItem[]);
       updateFields.stockDecremented = true;
+    }
+
+    // Restore stock when an order with decremented stock is cancelled
+    if (status === 'CANCELADO' && prevOrder.status !== 'CANCELADO' && prevOrder.stockDecremented) {
+      const { restoreStock } = await import('@/lib/stock');
+      await restoreStock(db, prevOrder.items as import('@/types').OrderItem[]);
+      updateFields.stockDecremented = false;
     }
 
     // Historial de cambios: quién cambió qué y cuándo (campos simples con antes/después; envío e ítems solo se marcan).

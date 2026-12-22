@@ -24,6 +24,7 @@ export function invalidate(...tags: Tag[]) {
   // la primera visita después de un cambio ya vea el contenido nuevo (y no una copia anterior mientras se regenera).
   if (tags.some(t => t === TAGS.products || t === TAGS.categories || t === TAGS.settings)) {
     revalidatePath('/');
+    revalidatePath('/equipo/[slug]', 'page');
     revalidatePath('/producto/[id]', 'page');
   }
 }
@@ -44,6 +45,7 @@ function mapProduct(doc: Record<string, unknown> & { _id: ObjectId }): Product {
     popupImage: (doc.popupImage as string) ?? '',
     stock: (doc.stock as number | null) ?? null,
     stockTracked: doc.stockTracked === true,
+    variantStock: (doc.variantStock as Record<string, number> | undefined) ?? undefined,
     lastUnits: doc.lastUnits === true,
   };
 }

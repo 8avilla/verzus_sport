@@ -57,25 +57,38 @@ export default function ProductTabs({ description }: { description?: string }) {
       ),
     },
     {
-      id: 'envio',
-      label: 'Envío',
+      id: 'autenticidad',
+      label: 'Sobre la camiseta',
       content: (
         <>
           <p>
-            Realizamos envíos a todo el territorio colombiano. El tiempo estimado de entrega es de{' '}
-            <strong className="text-black">3 a 7 días hábiles</strong> según tu municipio.
+            Diseño propio de <strong className="text-black">Verzus Sport</strong> (no oficial, sin afiliación con los clubes).
           </p>
-          <p>El costo del domicilio se calcula al momento de confirmar tu pedido.</p>
+          <p>
+            Tela deportiva fresca, resistente y cómoda para usar todo el día o en la cancha. Si dudas con tu talla, escríbenos por WhatsApp antes de pedir.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: 'envio',
+      label: 'Envíos',
+      content: (
+        <>
+          <p>
+            Tenemos stock en Colombia. Despachamos en <strong className="text-black">24 a 48 horas hábiles</strong> y te llega entre{' '}
+            <strong className="text-black">2 y 5 días hábiles</strong> según tu ciudad.
+          </p>
+          <p>Te enviamos el número de guía al correo para que puedas rastrear el paquete.</p>
         </>
       ),
     },
     {
       id: 'garantia',
-      label: 'Garantía y cambios',
+      label: 'Cambios',
       content: (
         <p>
-          Todos nuestros productos pasan por un riguroso control de calidad. Si tienes algún
-          inconveniente con tu pedido, contáctanos y lo resolvemos.
+          Si necesitas cambiar de talla o hay algún defecto de fábrica, tienes 5 días hábiles desde que recibes tu pedido (la camiseta debe estar sin uso y con sus etiquetas).
         </p>
       ),
     },

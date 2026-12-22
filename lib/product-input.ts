@@ -1,4 +1,5 @@
 import type { VariantGroup } from '@/types';
+import { sumVariantStock } from '@/lib/variant-stock';
 
 export const NAME_MIN = 3;
 export const NAME_MAX = 100;
@@ -20,6 +21,7 @@ export type ProductInput = {
   /** undefined = el cliente no envió stock (no se debe pisar el valor guardado). */
   stock: number | null | undefined;
   stockTracked: boolean;
+  variantStock?: Record<string, number>;
   lastUnits: boolean;
 };
 
@@ -52,7 +54,10 @@ export function parseProductInput(raw: unknown): Result {
   }
 
   let purchaseCost: number | null = null;
-  if (d.purchaseCost !== undefined && d.purchaseCost !== null && d.purchaseCost !== '') {
+  if (d.purchaseCost === undefined || d.purchaseCost === null || d.purchaseCost === '') {
+    return { ok: false, error: 'El costo de compra es obligatorio' };
+  }
+  {
     const c = Number(d.purchaseCost);
     if (!Number.isFinite(c) || c < 0) return { ok: false, error: 'Costo de compra inválido' };
     purchaseCost = c;
@@ -78,6 +83,21 @@ export function parseProductInput(raw: unknown): Result {
     variantGroups.push({ name: gn.trim(), options: (options as string[]).map(o => o.trim()) });
   }
 
+  let variantStock: Record<string, number> | undefined = undefined;
+  if (d.variantStock && typeof d.variantStock === 'object' && !Array.isArray(d.variantStock)) {
+    const clean: Record<string, number> = {};
+    for (const [k, val] of Object.entries(d.variantStock as Record<string, unknown>)) {
+      if (!k.trim() || /[.$]/.test(k)) continue;
+      const n = Number(val);
+      if (!Number.isFinite(n) || n < 0) return { ok: false, error: `Stock inválido para variante ${k}` };
+      clean[k] = Math.floor(n);
+    }
+    if (Object.keys(clean).length > 0) {
+      variantStock = clean;
+      stock = sumVariantStock(clean);
+    }
+  }
+
   return {
     ok: true,
     value: {
@@ -95,6 +115,7 @@ export function parseProductInput(raw: unknown): Result {
       popupImage: typeof d.popupImage === 'string' ? d.popupImage : '',
       stock,
       stockTracked: bool(d.stockTracked),
+      ...(variantStock ? { variantStock } : {}),
       lastUnits: bool(d.lastUnits),
     },
   };

@@ -2,12 +2,12 @@
 // La base de origen SOLO se lee. Si la de destino ya tiene datos, aborta salvo que se use --replace
 // (que vacía únicamente las colecciones del destino, nunca las del origen).
 //
-//   node --env-file=.env.local scripts/clone-db.mjs [nombreDestino=maro_test] [--replace]
+//   node --env-file=.env.local scripts/clone-db.mjs [nombreDestino=camisetas_test] [--replace]
 import { MongoClient } from 'mongodb';
 
 const args = process.argv.slice(2);
 const replace = args.includes('--replace');
-const targetName = args.find(a => !a.startsWith('--')) ?? 'maro_test';
+const targetName = args.find(a => !a.startsWith('--')) ?? 'camisetas_test';
 
 const uri = process.env.DATABASE_URL;
 if (!uri) throw new Error('DATABASE_URL no está definido');

@@ -37,12 +37,23 @@ interface HourData {
   count: number;
 }
 
+interface TeamStat {
+  slug: string;
+  name: string;
+  views: number;
+  carts: number;
+  units: number;
+  revenue: number;
+  margin: number;
+}
+
 interface Props {
   periodo: string;
   periodoLabel: string;
   funnel: FunnelStage[];
   daily: DayData[];
   topProducts: TopProduct[];
+  teamStats: TeamStat[];
   abandonadosTotal: number;
   abandonadosCount: number;
   convDrop: number | null;
@@ -72,7 +83,7 @@ function pct(value: number, base: number): number | null {
 }
 
 export default function AnaliticasClient({
-  periodo, periodoLabel, funnel, daily, topProducts,
+  periodo, periodoLabel, funnel, daily, topProducts, teamStats,
   abandonadosTotal, abandonadosCount, convDrop, hasUniqueData,
   revenue, avgTicket, confirmedCount, paymentErrors, paymentErrorRate, hourlyData,
   totalCost, grossMargin, grossMarginPct,
@@ -424,6 +435,46 @@ export default function AnaliticasClient({
               </ResponsiveContainer>
             </div>
           </div>
+
+          {/* Rendimiento por equipo / categoría */}
+          {teamStats.length > 0 && (
+            <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm overflow-x-auto">
+              <div className="flex items-baseline justify-between mb-4">
+                <div>
+                  <h2 className="text-sm font-semibold text-black">Rendimiento por equipo</h2>
+                  <p className="text-[11px] text-gray-400 mt-0.5">Interés (vistas y carrito) vs. ventas reales y margen</p>
+                </div>
+              </div>
+              <table className="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-gray-100 text-[10px] uppercase tracking-wider text-gray-400">
+                    <th className="py-2 pr-4">Equipo / Categoría</th>
+                    <th className="py-2 px-3 text-right">Vistas</th>
+                    <th className="py-2 px-3 text-right">Al carrito</th>
+                    <th className="py-2 px-3 text-right">Unidades</th>
+                    <th className="py-2 px-3 text-right">Ingresos</th>
+                    <th className="py-2 pl-3 text-right">Margen</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {teamStats.map((t) => (
+                    <tr key={t.slug} className="hover:bg-gray-50/70">
+                      <td className="py-2.5 pr-4 font-semibold text-black">{t.name}</td>
+                      <td className="py-2.5 px-3 text-right text-gray-600 tabular-nums">{t.views}</td>
+                      <td className="py-2.5 px-3 text-right text-gray-600 tabular-nums">{t.carts}</td>
+                      <td className="py-2.5 px-3 text-right font-semibold text-black tabular-nums">{t.units}</td>
+                      <td className="py-2.5 px-3 text-right font-semibold text-black tabular-nums">
+                        ${t.revenue.toLocaleString('es-CO')}
+                      </td>
+                      <td className="py-2.5 pl-3 text-right font-semibold text-green-700 tabular-nums">
+                        ${t.margin.toLocaleString('es-CO')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </>
       )}
     </div>

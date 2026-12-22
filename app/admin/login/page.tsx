@@ -39,8 +39,8 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="mb-8">
           <Image
-            src="/images/logo-maro-creaciones.png"
-            alt="Maro Creaciones"
+            src="/images/LOGO_VERZUS.png"
+            alt="Verzus Sport"
             height={64}
             width={154}
             style={{ height: '64px', width: 'auto' }}
@@ -61,7 +61,7 @@ export default function LoginPage() {
               required
               autoFocus
               className="border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-red-400"
-              placeholder="admin@marocreaciones.com"
+              placeholder="admin@sport.verzus.co"
             />
           </div>
 

@@ -204,7 +204,7 @@ export default function AdminNav() {
           const diff = newCount - prevNewOrdersRef.current;
           playNewOrderSound();
           if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-            new Notification('Maro Creaciones', {
+            new Notification('Verzus Sport', {
               body: `${diff} nuevo${diff > 1 ? 's' : ''} pedido${diff > 1 ? 's' : ''} recibido${diff > 1 ? 's' : ''}`,
               icon: '/icon.svg',
             });
@@ -226,8 +226,8 @@ export default function AdminNav() {
       {/* Logo */}
       <div className="px-5 py-4 border-b border-white/10">
         <Image
-          src="/images/logo-maro-creaciones.png"
-          alt="Maro Creaciones"
+          src="/images/LOGO_VERZUS.png"
+          alt="Verzus Sport"
           height={484}
           width={1166}
           sizes="80px"
@@ -332,8 +332,8 @@ export default function AdminNav() {
       <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-[#111] px-4 py-3 flex items-center justify-between border-b border-white/10">
         <div className="flex items-center">
           <Image
-            src="/images/logo-maro-creaciones.png"
-            alt="Maro Creaciones"
+            src="/images/LOGO_VERZUS.png"
+            alt="Verzus Sport"
             height={484}
             width={1166}
             sizes="80px"

@@ -7,7 +7,7 @@ if (db.databaseName !== 'camisetas') throw new Error('DB inesperada: ' + db.data
 console.log('colecciones previas:', (await db.listCollections().toArray()).map(c => c.name));
 const cats = [
   ['Camisetas', 'camisetas'], ['América', 'america'], ['Millonarios', 'millonarios'], ['Medellín', 'medellin'],
-  ['Santa Fe', 'santa-fe'], ['Nacional', 'nacional'], ['Junior', 'junior'],
+  ['Santa Fe', 'santa-fe'], ['Nacional', 'nacional'], ['Junior', 'junior'], ['Real Cartagena', 'real-cartagena'],
 ];
 const now = new Date();
 for (const [i, [name, slug]] of cats.entries()) {

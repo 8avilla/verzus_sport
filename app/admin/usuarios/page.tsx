@@ -330,7 +330,7 @@ export default function UsuariosPage() {
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-black"
-                  placeholder="juan@marocreaciones.com"
+                  placeholder="juan@sport.verzus.co"
                 />
               </div>
 

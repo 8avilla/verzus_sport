@@ -7,7 +7,7 @@ const SECRET = (() => {
   if (process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build') {
     throw new Error('ADMIN_TOKEN no está definido: es obligatorio para firmar las sesiones de administración.');
   }
-  return 'maro-fallback-secret-2026';
+  return 'verzus-sport-fallback-secret-2026';
 })();
 
 // Formato nuevo: "pbkdf2$<iteraciones>$<salt>$<hash>". El formato anterior "salt:hash" (10.000 iteraciones)

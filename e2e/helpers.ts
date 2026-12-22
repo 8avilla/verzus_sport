@@ -24,7 +24,7 @@ export const getStockProduct = () => withDb(db => db.collection('products').find
 
 /** Token de sesión firmado igual que lib/crypto.signToken (HMAC-SHA256, 7 días). */
 export function signSession(payload: object): string {
-  const secret = env.ADMIN_TOKEN || 'maro-fallback-secret-2026';
+  const secret = env.ADMIN_TOKEN || 'verzus-sport-fallback-secret-2026';
   const exp = Math.floor(Date.now() / 1000) + 60 * 60 * 24;
   const data = Buffer.from(JSON.stringify({ ...payload, exp })).toString('base64url');
   const sig = crypto.createHmac('sha256', secret).update(data).digest('base64url');

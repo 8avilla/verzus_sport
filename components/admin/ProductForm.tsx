@@ -5,6 +5,12 @@ import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Product, CategoryDoc, VariantGroup } from '@/types';
 import { Swal, Toast } from '@/lib/swal';
+import { listVariantKeys, sumVariantStock } from '@/lib/variant-stock';
+
+const DEFAULT_CAMISETA_GROUPS = [
+  { name: 'Corte', optionsStr: 'Hombre, Mujer' },
+  { name: 'Talla', optionsStr: 'S, M, L, XL, XXL' },
+];
 
 
 type FormProduct = Omit<Product, 'id'>;
@@ -17,6 +23,7 @@ interface FormErrors {
   name?: string;
   category?: string;
   price?: string;
+  purchaseCost?: string;
   description?: string;
   images?: string;
 }
@@ -48,6 +55,10 @@ function validateForm(form: FormProduct, categorySlugs?: string[]): FormErrors {
 
   if (!form.price || form.price <= 0) {
     e.price = 'El precio debe ser mayor a $0';
+  }
+
+  if (form.purchaseCost === undefined || form.purchaseCost === null || Number.isNaN(form.purchaseCost) || form.purchaseCost < 0) {
+    e.purchaseCost = 'El costo de compra es obligatorio';
   }
 
   if (form.description.length > DESC_MAX) {
@@ -152,12 +163,15 @@ export default function ProductForm({ initial }: ProductFormProps) {
     showPopup: initial?.showPopup ?? false,
     popupImage: initial?.popupImage ?? '',
     stock: initial?.stock ?? null,
-    stockTracked: initial?.stockTracked ?? false,
+    stockTracked: initial?.stockTracked ?? !initial?.id,
+    variantStock: initial?.variantStock ?? {},
     lastUnits: initial?.lastUnits ?? false,
   });
 
   const [groupInputs, setGroupInputs] = useState<{ name: string; optionsStr: string }[]>(
-    () => (initial?.variantGroups ?? []).map(g => ({ name: g.name, optionsStr: g.options.join(', ') }))
+    () => initial?.id
+      ? (initial.variantGroups ?? []).map(g => ({ name: g.name, optionsStr: g.options.join(', ') }))
+      : DEFAULT_CAMISETA_GROUPS
   );
 
   const [touched, setTouched] = useState<Set<string>>(new Set());
@@ -320,15 +334,31 @@ export default function ProductForm({ initial }: ProductFormProps) {
     setApiError('');
     try {
       const isEdit = !!initial?.id;
+      const groups = parseGroups();
+      const vKeys = listVariantKeys(groups);
+      let nextVariantStock: Record<string, number> | undefined = undefined;
+      if (form.stockTracked && vKeys.length > 0) {
+        nextVariantStock = {};
+        for (const k of vKeys) {
+          nextVariantStock[k] = Math.max(0, Math.floor(Number(form.variantStock?.[k] ?? 0)));
+        }
+      }
       // En edición, el stock solo se envía si el usuario lo cambió: evita pisar descuentos de pedidos que entraron mientras editaba.
-      const stockUnchanged = isEdit && (form.stock ?? null) === (initial!.stock ?? null) && !!form.stockTracked === !!initial!.stockTracked;
+      const stockUnchanged = isEdit
+        && (form.stock ?? null) === (initial!.stock ?? null)
+        && !!form.stockTracked === !!initial!.stockTracked
+        && JSON.stringify(nextVariantStock ?? {}) === JSON.stringify(initial!.variantStock ?? {});
       const payload: Record<string, unknown> = {
         ...form,
         price: Number(form.price),
-        purchaseCost: form.purchaseCost ? Number(form.purchaseCost) : null,
-        variantGroups: parseGroups(),
+        purchaseCost: Number(form.purchaseCost),
+        variantGroups: groups,
+        ...(nextVariantStock ? { variantStock: nextVariantStock, stock: sumVariantStock(nextVariantStock) } : {}),
       };
-      if (stockUnchanged) delete payload.stock;
+      if (stockUnchanged) {
+        delete payload.stock;
+        delete payload.variantStock;
+      }
       const res = await fetch(isEdit ? `/api/productos/${initial!.id}` : '/api/productos', {
         method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -446,9 +476,9 @@ export default function ProductForm({ initial }: ProductFormProps) {
       <div className="flex flex-col gap-1">
         <div className="flex items-baseline justify-between">
           <label htmlFor="field-cost" className="text-xs uppercase tracking-widest text-gray-500 font-medium">Costo de compra — Proveedor (COP)</label>
-          <span className="text-[10px] text-gray-300">opcional · solo visible en el admin</span>
+          <span className="text-[10px] text-brand-600 font-medium">obligatorio · solo visible en el admin</span>
         </div>
-        <div className="relative">
+        <div className="relative flex flex-wrap items-center gap-3">
           <input
             type="number"
             min={0}
@@ -456,16 +486,18 @@ export default function ProductForm({ initial }: ProductFormProps) {
             data-testid="pf-cost"
             value={form.purchaseCost ?? ''}
             onChange={e => setField('purchaseCost', e.target.value === '' ? undefined : Number(e.target.value))}
-            className="border border-gray-200 focus:border-green-400 rounded-lg px-4 py-2.5 text-sm focus:outline-none transition-colors w-full max-w-xs"
-            placeholder="Ej: 28000"
+            onBlur={() => touch('purchaseCost')}
+            className={`${inputClass(showError('purchaseCost') && !!formErrors.purchaseCost)} max-w-xs`}
+            placeholder="Ej: 35000"
           />
-          {form.purchaseCost && form.price > 0 && (
-            <span className="ml-3 text-xs text-green-600 font-semibold">
+          {form.purchaseCost !== undefined && form.price > 0 && (
+            <span className="text-xs text-green-600 font-semibold">
               Margen: {Math.round(((form.price - form.purchaseCost) / form.price) * 100)}% · Ganancia: ${(form.price - form.purchaseCost).toLocaleString('es-CO')}
             </span>
           )}
         </div>
-        <p className="text-[10px] text-gray-400">Usado para calcular la rentabilidad en el dashboard</p>
+        {showError('purchaseCost') && <FieldError msg={formErrors.purchaseCost} />}
+        <p className="text-[10px] text-gray-400">Usado para calcular la rentabilidad real por equipo en el dashboard</p>
       </div>
 
       {/* Descripción */}
@@ -527,11 +559,17 @@ export default function ProductForm({ initial }: ProductFormProps) {
               <div className="flex items-start gap-2">
                 <div className="flex-1 flex flex-col gap-1">
                   <label htmlFor={`group-${i}-name`} className="text-[10px] uppercase tracking-widest text-gray-400">Nombre del grupo</label>
+                  <datalist id="variant-group-suggestions">
+                    <option value="Corte" />
+                    <option value="Talla" />
+                    <option value="Color" />
+                  </datalist>
                   <input
                     id={`group-${i}-name`}
+                    list="variant-group-suggestions"
                     value={g.name}
                     onChange={e => updateGroup(i, 'name', e.target.value)}
-                    placeholder="Ej: Talla, Color, Material..."
+                    placeholder="Corte, Talla o Color"
                     className={`border rounded-lg px-3 py-2 text-sm focus:outline-none transition-colors ${
                       showGrpErr && err?.name
                         ? 'border-red-400 bg-red-50 focus:border-red-500'
@@ -808,24 +846,67 @@ export default function ProductForm({ initial }: ProductFormProps) {
               }`} />
             </button>
           </div>
-          {form.stockTracked && (
-            <div className="px-4 pb-4 border-t border-blue-100 pt-3">
-              <label htmlFor="field-stock" className="text-[10px] uppercase tracking-widest text-blue-600 font-medium block mb-1.5">
-                Unidades disponibles
-              </label>
-              <input
-                type="number"
-                min={0}
-                id="field-stock"
-                data-testid="pf-stock"
-                value={form.stock ?? ''}
-                onChange={e => setField('stock', e.target.value === '' ? null : Math.max(0, Number(e.target.value)))}
-                className="border border-blue-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-400 w-32"
-                placeholder="0"
-              />
-              <p className="text-[10px] text-blue-400 mt-1">Al llegar a 0 el producto se marcará como agotado</p>
-            </div>
-          )}
+          {form.stockTracked && (() => {
+            const vKeys = listVariantKeys(parseGroups());
+            if (vKeys.length > 0) {
+              const total = vKeys.reduce((acc, k) => acc + Math.max(0, Math.floor(Number(form.variantStock?.[k] ?? 0))), 0);
+              return (
+                <div className="px-4 pb-4 border-t border-blue-100 pt-3 flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] uppercase tracking-widest text-blue-600 font-medium">
+                      Stock por combinación ({vKeys.length})
+                    </span>
+                    <span className="text-xs font-semibold text-blue-700">
+                      Total: {total} uds
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {vKeys.map((k) => {
+                      const label = k.split('|').map(p => p.split(':')[1] || p).join(' · ');
+                      const val = form.variantStock?.[k] ?? 0;
+                      return (
+                        <div key={k} className="flex items-center justify-between gap-2 bg-white border border-blue-100 rounded-lg px-3 py-1.5">
+                          <span className="text-xs text-gray-700 font-medium truncate">{label}</span>
+                          <input
+                            type="number"
+                            min={0}
+                            value={val}
+                            onChange={e => {
+                              const n = Math.max(0, Math.floor(Number(e.target.value) || 0));
+                              setForm(prev => {
+                                const nextMap = { ...(prev.variantStock ?? {}), [k]: n };
+                                return { ...prev, variantStock: nextMap, stock: sumVariantStock(nextMap) };
+                              });
+                            }}
+                            className="border border-gray-200 rounded px-2 py-1 text-sm w-20 text-right focus:outline-none focus:border-blue-400"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[10px] text-blue-400">Las combinaciones en 0 se bloquean en la tienda. Con ≤ 3 se muestra alerta de últimas unidades.</p>
+                </div>
+              );
+            }
+            return (
+              <div className="px-4 pb-4 border-t border-blue-100 pt-3">
+                <label htmlFor="field-stock" className="text-[10px] uppercase tracking-widest text-blue-600 font-medium block mb-1.5">
+                  Unidades disponibles
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  id="field-stock"
+                  data-testid="pf-stock"
+                  value={form.stock ?? ''}
+                  onChange={e => setField('stock', e.target.value === '' ? null : Math.max(0, Number(e.target.value)))}
+                  className="border border-blue-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-400 w-32"
+                  placeholder="0"
+                />
+                <p className="text-[10px] text-blue-400 mt-1">Al llegar a 0 el producto se marcará como agotado</p>
+              </div>
+            );
+          })()}
         </div>
 
         <div className={`border rounded-xl overflow-hidden transition-colors ${

@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { getDb } from '@/lib/mongodb';
+import { BRAND, TEAMS } from '@/lib/brand';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://marocreaciones.com';
+const SITE_URL = BRAND.siteUrl;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [
@@ -11,6 +12,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'daily',
       priority: 1,
     },
+    ...TEAMS.map((t) => ({
+      url: `${SITE_URL}/equipo/${t.slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.9,
+    })),
   ];
 
   try {
@@ -30,7 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
   } catch {
-    // si DB falla, retornamos solo la home
+    // si DB falla, retornamos home + equipos
   }
 
   return entries;

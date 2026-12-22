@@ -197,7 +197,7 @@ export default function CarritoPage() {
       // 4. Instanciar y abrir la pasarela
       setLoadingStep('Abriendo pasarela...');
       const baseOrigin = window.location.origin.includes('localhost')
-        ? 'https://marocreaciones.com'
+        ? 'https://sport.verzus.co'
         : window.location.origin.replace('http://', 'https://');
 
       const apiKey = process.env.NEXT_PUBLIC_BOLD_API_KEY;

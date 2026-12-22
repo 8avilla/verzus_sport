@@ -273,7 +273,7 @@ function SearchForm() {
           type="text"
           value={value}
           onChange={e => setValue(e.target.value)}
-          placeholder="Ej: MARO-1234567890-1234"
+          placeholder="Ej: VRZ-1234567890-1234"
           className="w-full border border-gray-200 rounded-lg px-4 py-3.5 text-sm focus:outline-none focus:border-black transition-colors text-center font-mono tracking-wide"
         />
         <button
