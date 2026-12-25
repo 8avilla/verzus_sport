@@ -56,10 +56,11 @@ export default function ProductPopupModal({ image, productName, onAccept, onClos
         {/* Acción */}
         <div className="p-5">
           <button
+            type="button"
             onClick={onAccept}
-            className="w-full bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white py-3.5 text-sm font-semibold uppercase tracking-widest rounded-xl transition-all duration-200"
+            className="w-full bg-[#090b0e] hover:bg-[#181c22] active:scale-[0.98] text-white py-3.5 text-sm font-bold rounded-lg transition-all duration-150 cursor-pointer"
           >
-            Aceptar y agregar al carrito
+            Aceptar y añadir al carrito
           </button>
         </div>
       </div>

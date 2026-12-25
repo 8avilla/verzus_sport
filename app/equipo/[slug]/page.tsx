@@ -60,60 +60,56 @@ export default async function EquipoPage({ params }: { params: Promise<{ slug: s
           className="h-1.5 w-full"
           style={{ backgroundColor: team?.primary ?? '#c8a44d' }}
         />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 py-10 sm:py-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <Link
               href="/#equipos"
-              className="text-[11px] uppercase tracking-[0.2em] text-neutral-400 hover:text-white transition-colors"
+              className="text-xs font-semibold text-neutral-400 hover:text-white transition-colors"
             >
               ← Todos los equipos
             </Link>
             <h1
-              className="text-5xl sm:text-6xl uppercase text-white mt-3 leading-none"
+              className="text-5xl sm:text-6xl uppercase font-extrabold text-white mt-3 leading-none"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {teamName}
             </h1>
-            <p className="text-sm text-neutral-400 mt-2">
-              {team ? `${team.city} · ${team.tagline} · Diseño independiente no oficial` : 'Colección independiente de autor'}
+            <p className="text-sm text-neutral-300 mt-2">
+              {team ? `${team.city} · ${team.tagline} · Diseño propio no oficial` : 'Colección independiente de autor'}
             </p>
           </div>
-          <p className="text-xs uppercase tracking-[0.2em] text-[#c8a44d] font-semibold">
+          <p className="text-sm text-[#e5d29c] font-semibold tabular-nums">
             {teamProducts.length} {teamProducts.length === 1 ? 'referencia disponible' : 'referencias disponibles'}
           </p>
         </div>
       </section>
 
       {/* Productos */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      <section className="max-w-7xl mx-auto px-5 sm:px-6 py-12">
         {teamProducts.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3.5 sm:gap-x-5 gap-y-7 sm:gap-y-10">
             {teamProducts.map((product, i) => (
               <ProductCard
                 key={product.id}
                 product={product}
                 priority={i < 4}
-                delay={Math.min(i, 7) * 60}
+                delay={Math.min(i, 7) * 45}
               />
             ))}
           </div>
         ) : (
-          <div className="py-20 text-center border border-dashed border-gray-200 rounded-2xl bg-white/70">
-            <p className="text-sm text-gray-500 uppercase tracking-widest mb-4">
-              Pronto llegarán diseños de {teamName}
+          <div className="py-16 px-4 text-center border border-neutral-200 rounded-xl bg-white">
+            <p className="text-base text-neutral-600 font-medium mb-4">
+              Pronto llegarán nuevos diseños de {teamName}
             </p>
             <Link
               href="/#catalogo"
-              className="inline-block px-6 py-2.5 rounded-full text-xs font-semibold uppercase tracking-widest bg-black text-white hover:bg-neutral-800 transition-colors"
+              className="inline-block px-6 py-3 rounded-lg text-sm font-bold bg-[#090b0e] text-white hover:bg-[#181c22] transition-colors"
             >
               Ver todo el catálogo
             </Link>
           </div>
         )}
-
-        <p className="mt-12 text-[11px] text-gray-400 text-center">
-          {BRAND.disclaimer}
-        </p>
       </section>
     </main>
   );

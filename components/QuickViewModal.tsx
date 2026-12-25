@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Product } from '@/types';
+import { TEAM_BY_SLUG } from '@/lib/brand';
 import { useCart } from '@/components/CartProvider';
 import { usePopup } from '@/components/PopupProvider';
 import { trackEvent } from '@/lib/sessionId';
@@ -33,6 +34,7 @@ export default function QuickViewModal({ product, initialSelections, onClose }: 
     };
   }, [onClose]);
 
+  const team = TEAM_BY_SLUG[product.category];
   const images = product.images ?? [];
   const groups = product.variantGroups ?? [];
   const avail = getAvailableStock(product, selections);
@@ -68,45 +70,50 @@ export default function QuickViewModal({ product, initialSelections, onClose }: 
       aria-modal="true"
       aria-label={`Vista rápida: ${product.name}`}
     >
-      <div className="relative bg-white rounded-xl overflow-hidden shadow-2xl w-full max-w-3xl grid grid-cols-1 md:grid-cols-12 animate-fade-up border border-neutral-200">
+      <div className="relative bg-white rounded-2xl overflow-hidden shadow-2xl w-full max-w-3xl max-h-[90dvh] overflow-y-auto grid grid-cols-1 md:grid-cols-12 animate-fade-up border border-neutral-200">
         <button
           type="button"
           onClick={onClose}
           aria-label="Cerrar vista rápida"
-          className="absolute top-3 right-3 z-10 w-8 h-8 rounded-md bg-white/90 hover:bg-[#090b0e] hover:text-white text-neutral-700 flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+          className="absolute top-3 right-3 z-10 w-9 h-9 rounded-lg bg-white/95 hover:bg-[#090b0e] hover:text-white text-neutral-700 flex items-center justify-center transition-colors shadow-sm cursor-pointer"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
 
-        {/* Imagen */}
+        {/* Imagen 3:4 alineada arriba */}
         <div className="md:col-span-6 bg-[#f4f5f7] flex flex-col">
-          <div className="relative aspect-square w-full">
+          <div className="relative aspect-[3/4] w-full">
             {images[imgIdx] ? (
               <Image
                 src={images[imgIdx]}
                 alt={product.name}
                 fill
                 sizes="(max-width: 768px) 90vw, 380px"
-                className="object-cover"
+                className="object-cover object-top"
               />
             ) : (
               <div className="w-full h-full bg-neutral-100" />
             )}
+            {product.freeShipping && !product.soldOut && (
+              <span className="absolute top-3 left-3 bg-emerald-600 text-white text-xs font-semibold px-2.5 py-1 rounded-md shadow-xs">
+                Envío gratis
+              </span>
+            )}
           </div>
           {images.length > 1 && (
-            <div className="flex gap-2 p-3 bg-white border-t border-neutral-100 overflow-x-auto">
+            <div className="flex gap-2 p-3 bg-white border-t border-neutral-100 overflow-x-auto scrollbar-none">
               {images.map((src, i) => (
                 <button
                   key={src + i}
                   type="button"
                   onClick={() => setImgIdx(i)}
-                  className={`relative w-12 h-12 rounded-sm overflow-hidden border shrink-0 cursor-pointer ${
-                    i === imgIdx ? 'border-[#090b0e]' : 'border-neutral-200 opacity-60 hover:opacity-100'
+                  className={`relative w-12 h-14 rounded-md overflow-hidden border shrink-0 cursor-pointer transition-opacity ${
+                    i === imgIdx ? 'border-[#090b0e] ring-1 ring-[#090b0e]' : 'border-neutral-200 opacity-60 hover:opacity-100'
                   }`}
                 >
-                  <Image src={src} alt="" fill sizes="48px" className="object-cover" />
+                  <Image src={src} alt="" fill sizes="48px" className="object-cover object-top" />
                 </button>
               ))}
             </div>
@@ -115,44 +122,44 @@ export default function QuickViewModal({ product, initialSelections, onClose }: 
 
         {/* Info */}
         <div className="md:col-span-6 p-6 flex flex-col justify-between gap-5">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] uppercase tracking-[0.2em] text-[#9e7c2f] font-bold">
-                {product.category}
+          <div className="space-y-3.5">
+            <div className="flex flex-wrap items-center gap-2 pr-8">
+              <span className="text-xs font-semibold text-[#8c6a1b] capitalize">
+                {team?.name ?? product.category}
               </span>
               <span className="text-neutral-300">·</span>
-              <span className="text-[9px] uppercase tracking-[0.16em] bg-[#090b0e] text-[#e5d29c] px-2 py-0.5 rounded-sm font-bold">
-                Diseño Original · No Oficial
+              <span className="text-[11px] bg-[#090b0e] text-[#e5d29c] px-2 py-0.5 rounded-md font-semibold">
+                Diseño propio · No oficial
               </span>
             </div>
 
             <h3
-              className="text-3xl uppercase font-bold text-[#090b0e] leading-tight"
+              className="text-3xl uppercase font-extrabold text-[#090b0e] leading-[0.98]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {product.name}
             </h3>
 
             <p
-              className="text-2xl font-bold text-[#090b0e]"
+              className="text-3xl font-extrabold text-[#090b0e] tabular-nums"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               ${product.price.toLocaleString('es-CO')}
-              <span className="text-[11px] font-sans font-semibold uppercase tracking-widest text-neutral-400 ml-1.5">COP</span>
+              <span className="text-xs font-sans font-semibold text-neutral-500 ml-1.5">COP</span>
             </p>
 
             {product.description && (
-              <p className="text-xs text-neutral-600 leading-relaxed">
+              <p className="text-sm text-neutral-600 leading-relaxed">
                 {product.description}
               </p>
             )}
 
             {/* Variantes */}
             {groups.length > 0 && (
-              <div className="space-y-3 pt-2">
+              <div className="space-y-3 pt-1">
                 {groups.map((group) => (
                   <div key={group.name} className="space-y-1.5">
-                    <p className="text-[10px] uppercase tracking-[0.16em] text-neutral-400 font-semibold">
+                    <p className="text-xs text-neutral-600 font-semibold">
                       {group.name}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -166,14 +173,14 @@ export default function QuickViewModal({ product, initialSelections, onClose }: 
                             key={opt}
                             type="button"
                             onClick={() => setSelections((prev) => ({ ...prev, [group.name]: opt }))}
-                            className={`px-3 py-1 text-[11px] font-semibold uppercase tracking-wide rounded-sm border transition-colors cursor-pointer ${
+                            className={`px-3 py-1.5 text-xs font-semibold rounded-md border transition-colors cursor-pointer ${
                               selections[group.name] === opt
                                 ? optOut
-                                  ? 'border-neutral-400 bg-neutral-200 text-neutral-500 line-through'
+                                  ? 'border-neutral-300 bg-neutral-200 text-neutral-500 line-through'
                                   : 'border-[#090b0e] bg-[#090b0e] text-white'
                                 : optOut
-                                  ? 'border-neutral-200 text-neutral-300 line-through'
-                                  : 'border-neutral-200 text-neutral-700 hover:border-[#090b0e]'
+                                  ? 'border-neutral-200 text-neutral-400 line-through'
+                                  : 'border-neutral-300 text-neutral-700 hover:border-[#090b0e]'
                             }`}
                           >
                             {opt}
@@ -187,35 +194,35 @@ export default function QuickViewModal({ product, initialSelections, onClose }: 
             )}
 
             {avail !== null && !product.soldOut && (
-              <p className={`text-[11px] font-semibold ${avail === 0 ? 'text-red-600' : avail <= 3 ? 'text-amber-700' : 'text-emerald-700'}`}>
+              <p className={`text-xs font-semibold ${avail === 0 ? 'text-red-600' : avail <= 3 ? 'text-amber-700' : 'text-emerald-700'}`}>
                 {avail === 0
                   ? 'Sin stock en esta combinación'
                   : avail === 1
-                    ? '¡Última unidad disponible en esta talla!'
+                    ? 'Última unidad disponible en esta talla'
                     : `${avail} unidades disponibles para despacho inmediato`}
               </p>
             )}
           </div>
 
-          <div className="space-y-2.5 pt-2 border-t border-neutral-100">
+          <div className="space-y-2.5 pt-3 border-t border-neutral-200">
             <button
               type="button"
               onClick={handleAdd}
               disabled={isDisabled}
-              className={`w-full py-3 rounded-md text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:cursor-not-allowed ${
+              className={`w-full py-3.5 rounded-lg text-sm font-bold transition-colors cursor-pointer disabled:cursor-not-allowed ${
                 isDisabled
                   ? 'bg-neutral-100 text-neutral-400'
-                  : 'bg-[#090b0e] hover:bg-[#1a1f27] text-white'
+                  : 'bg-[#090b0e] hover:bg-[#181c22] text-white'
               }`}
             >
-              {product.soldOut ? 'Agotado' : isVariantOut ? 'Talla agotada' : '+ Añadir al carrito'}
+              {product.soldOut ? 'Agotado' : isVariantOut ? 'Talla agotada' : 'Añadir al carrito'}
             </button>
             <Link
               href={`/producto/${product.id}`}
               onClick={onClose}
-              className="block text-center text-[11px] uppercase tracking-[0.16em] text-neutral-500 hover:text-[#090b0e] font-semibold py-1 transition-colors"
+              className="block text-center text-sm text-neutral-600 hover:text-[#090b0e] font-semibold py-1 transition-colors"
             >
-              Ver ficha completa →
+              Ver ficha completa y guía de tallas →
             </Link>
           </div>
         </div>

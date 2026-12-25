@@ -2,12 +2,12 @@
 
 import React, { Suspense, useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useCart } from '@/components/CartProvider';
 import Link from 'next/link';
 import Image from 'next/image';
-
+import { useCart } from '@/components/CartProvider';
 import { Order, Product } from '@/types';
 import { formatDateCO } from '@/lib/dates';
+import { BRAND, TEAM_BY_SLUG } from '@/lib/brand';
 
 function CheckoutSuccessContent() {
   const searchParams = useSearchParams();
@@ -40,20 +40,33 @@ function CheckoutSuccessContent() {
         const data = (await response.json()) as Order;
         setOrder(data);
 
-        if (data.status === 'CONFIRMADO' || data.status === 'PAGO PENDIENTE' || data.status === 'NUEVO PEDIDO' || data.status === 'EN PREPARACIÓN' || data.status === 'ENVIADO' || data.status === 'ENTREGADO') {
+        if (
+          data.status === 'CONFIRMADO' ||
+          data.status === 'PAGO PENDIENTE' ||
+          data.status === 'NUEVO PEDIDO' ||
+          data.status === 'EN PREPARACIÓN' ||
+          data.status === 'ENVIADO' ||
+          data.status === 'ENTREGADO'
+        ) {
           clearCart();
         }
 
-        // Cargar productos de upsell: misma categoría, excluyendo los ya comprados
+        // Cargar productos sugeridos
         const purchasedIds = new Set(data.items.map((i: Order['items'][0]) => i.product.id));
         const categories = [...new Set(data.items.map((i: Order['items'][0]) => i.product.category))];
         fetch('/api/productos')
-          .then(r => r.json())
+          .then((r) => r.json())
           .then((all: Product[]) => {
-            const suggestions = all.filter(
-              p => p.active !== false && !p.soldOut && !purchasedIds.has(p.id) && categories.includes(p.category)
-            ).slice(0, 3);
-            setUpsellProducts(suggestions.length >= 2 ? suggestions : all.filter(p => p.active !== false && !p.soldOut && !purchasedIds.has(p.id)).slice(0, 3));
+            const suggestions = all
+              .filter(
+                (p) => p.active !== false && !p.soldOut && !purchasedIds.has(p.id) && categories.includes(p.category)
+              )
+              .slice(0, 3);
+            setUpsellProducts(
+              suggestions.length >= 2
+                ? suggestions
+                : all.filter((p) => p.active !== false && !p.soldOut && !purchasedIds.has(p.id)).slice(0, 3)
+            );
           })
           .catch(() => {});
       } catch (err) {
@@ -68,9 +81,9 @@ function CheckoutSuccessContent() {
 
   if (loading) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center py-24 gap-4 bg-gray-50">
-        <div className="w-12 h-12 border-4 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-xs uppercase tracking-widest text-gray-500 font-bold animate-pulse">
+      <div className="flex-1 flex flex-col items-center justify-center py-24 gap-4 bg-[#f5f6f8]">
+        <div className="w-10 h-10 border-4 border-[#090b0e] border-t-transparent rounded-full animate-spin" />
+        <p className="text-sm text-neutral-600 font-medium animate-pulse">
           Verificando transacción...
         </p>
       </div>
@@ -79,16 +92,24 @@ function CheckoutSuccessContent() {
 
   if (error || !order) {
     return (
-      <div className="flex-1 flex items-center justify-center py-20 px-6 bg-gray-50">
-        <div className="max-w-md w-full bg-white border border-gray-100 p-8 rounded-lg shadow-sm text-center">
-          <div className="w-16 h-16 bg-red-50 text-brand-600 rounded-full flex items-center justify-center mx-auto mb-6">
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      <div className="flex-1 flex items-center justify-center py-20 px-5 bg-[#f5f6f8]">
+        <div className="max-w-md w-full bg-white border border-neutral-200 p-8 rounded-xl shadow-xs text-center">
+          <div className="w-14 h-14 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-5">
+            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <h1 className="text-xl font-bold text-black mb-2">Error en el pedido</h1>
-          <p className="text-gray-500 text-xs mb-8">{error || 'El pedido no pudo ser cargado.'}</p>
-          <Link href="/" className="inline-block w-full bg-brand-600 hover:bg-brand-700 text-white py-3.5 text-xs font-semibold uppercase tracking-wider transition-colors">
+          <h1
+            className="text-2xl uppercase font-extrabold text-[#090b0e] mb-2"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            Error en el pedido
+          </h1>
+          <p className="text-neutral-600 text-sm mb-6">{error || 'El pedido no pudo ser cargado.'}</p>
+          <Link
+            href="/"
+            className="inline-block w-full bg-[#090b0e] hover:bg-[#181c22] text-white py-3.5 rounded-lg text-sm font-bold transition-colors"
+          >
             Volver al inicio
           </Link>
         </div>
@@ -96,94 +117,141 @@ function CheckoutSuccessContent() {
     );
   }
 
-  const isPaid = order.status === 'CONFIRMADO' || order.status === 'EN PREPARACIÓN' || order.status === 'ENVIADO' || order.status === 'ENTREGADO';
+  const isPaid =
+    order.status === 'CONFIRMADO' ||
+    order.status === 'EN PREPARACIÓN' ||
+    order.status === 'ENVIADO' ||
+    order.status === 'ENTREGADO';
   const isPending = order.status === 'PAGO PENDIENTE';
+  const waHelpUrl = `https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent(
+    `Hola Verzus Sport, tuve un inconveniente con mi pedido ${order.orderId}. ¿Me pueden ayudar?`
+  )}`;
 
   return (
-    <div className="flex-1 bg-gray-50 py-8 sm:py-12 px-4 sm:px-6 overflow-x-hidden">
+    <main className="flex-1 bg-[#f5f6f8] py-8 sm:py-12 px-4 sm:px-6 overflow-x-hidden">
       <div className="max-w-4xl mx-auto">
         {/* Status Card */}
-        <div className="bg-white border border-gray-100 p-5 sm:p-8 md:p-10 rounded-xl shadow-sm text-center mb-8 relative overflow-hidden">
+        <div className="bg-white border border-neutral-200 p-6 sm:p-8 md:p-10 rounded-xl shadow-xs text-center mb-8 relative overflow-hidden">
           {isPaid && (
             <>
-              <div className="absolute top-0 left-0 w-full h-1.5 bg-green-500" />
-              <div className="w-16 h-16 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-5">
+              <div className="absolute top-0 left-0 w-full h-1.5 bg-emerald-500" />
+              <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-5">
                 <svg className="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.25} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <h1 className="text-2xl md:text-3xl font-bold text-black mb-3" style={{ fontFamily: 'var(--font-dm-serif)' }}>
-                ¡Pago Confirmado!
+              <h1
+                className="text-3xl sm:text-4xl uppercase font-extrabold text-[#090b0e] mb-3"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                ¡Pago confirmado!
               </h1>
-              <p className="text-gray-500 text-sm max-w-lg mx-auto">
-                Tu pago por **${order.totalPrice.toLocaleString('es-CO')}** ha sido procesado de forma exitosa mediante Bold.co. Estamos preparando tu envío.
+              <p className="text-neutral-600 text-sm sm:text-base max-w-lg mx-auto leading-relaxed">
+                Tu pago por{' '}
+                <strong className="text-[#090b0e] font-bold tabular-nums">
+                  ${order.totalPrice.toLocaleString('es-CO')}
+                </strong>{' '}
+                fue procesado con éxito mediante Bold.co. Ya estamos preparando tu envío.
               </p>
             </>
           )}
 
           {isPending && (
             <>
-              <div className="absolute top-0 left-0 w-full h-1.5 bg-yellow-500" />
-              <div className="w-16 h-16 bg-yellow-50 text-yellow-600 rounded-full flex items-center justify-center mx-auto mb-5">
+              <div className="absolute top-0 left-0 w-full h-1.5 bg-amber-500" />
+              <div className="w-16 h-16 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-5">
                 <svg className="w-8 h-8 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h1 className="text-2xl md:text-3xl font-bold text-black mb-3" style={{ fontFamily: 'var(--font-dm-serif)' }}>
-                Pago en Procesamiento
+              <h1
+                className="text-3xl sm:text-4xl uppercase font-extrabold text-[#090b0e] mb-3"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                Pago en procesamiento
               </h1>
-              <p className="text-gray-500 text-sm max-w-lg mx-auto">
-                El estado de tu transacción es pendiente en la pasarela de Bold.co. Actualizaremos tu pedido en cuanto recibamos la confirmación del banco.
+              <p className="text-neutral-600 text-sm sm:text-base max-w-lg mx-auto leading-relaxed">
+                Tu transacción está pendiente de confirmación en Bold.co. Actualizaremos tu pedido apenas recibamos la respuesta del banco.
               </p>
             </>
           )}
 
           {!isPaid && !isPending && (
             <>
-              <div className="absolute top-0 left-0 w-full h-1.5 bg-brand-600" />
-              <div className="w-16 h-16 bg-red-50 text-brand-600 rounded-full flex items-center justify-center mx-auto mb-5">
+              <div className="absolute top-0 left-0 w-full h-1.5 bg-red-600" />
+              <div className="w-16 h-16 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-5">
                 <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </div>
-              <h1 className="text-2xl md:text-3xl font-bold text-black mb-3" style={{ fontFamily: 'var(--font-dm-serif)' }}>
-                Transacción Rechazada
+              <h1
+                className="text-3xl sm:text-4xl uppercase font-extrabold text-[#090b0e] mb-3"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                Transacción rechazada
               </h1>
-              <p className="text-gray-500 text-sm max-w-lg mx-auto">
-                No pudimos completar el débito de los fondos. Por favor, verifica el cupo, los datos ingresados o prueba con otro medio de pago en el carrito de compras.
+              <p className="text-neutral-600 text-sm sm:text-base max-w-lg mx-auto leading-relaxed">
+                No pudimos completar el pago. Verifica los datos o intenta de nuevo con Nequi, PSE u otra tarjeta desde el carrito.
               </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Link
+                  href="/carrito"
+                  className="px-6 py-3 rounded-lg bg-[#090b0e] hover:bg-[#181c22] text-white text-sm font-bold transition-colors"
+                >
+                  Reintentar en el carrito
+                </Link>
+                <a
+                  href={waHelpUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-3 rounded-lg border border-neutral-300 bg-white hover:border-[#090b0e] text-[#090b0e] text-sm font-semibold transition-colors"
+                >
+                  Pedir ayuda por WhatsApp
+                </a>
+              </div>
             </>
           )}
 
-          <div className="mt-8 pt-6 border-t border-gray-100 flex flex-wrap justify-center gap-6 text-xs text-gray-400">
-            <p>REFERENCIA: <span className="font-mono text-black font-semibold">{order.orderId}</span></p>
-            <p>FECHA: <span className="text-black font-semibold">{formatDateCO(order.createdAt)}</span></p>
+          <div className="mt-8 pt-5 border-t border-neutral-200 flex flex-wrap justify-center gap-6 text-xs text-neutral-500">
+            <p>
+              Referencia:{' '}
+              <span className="font-mono text-[#090b0e] font-semibold">{order.orderId}</span>
+            </p>
+            <p>
+              Fecha:{' '}
+              <span className="text-[#090b0e] font-semibold">{formatDateCO(order.createdAt)}</span>
+            </p>
           </div>
         </div>
 
         {/* Details Section */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-8 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6 items-start">
           {/* Column 1: Items */}
-          <div className="md:col-span-3 bg-white border border-gray-100 p-4 sm:p-6 md:p-8 rounded-xl shadow-sm">
-            <h2 className="text-sm uppercase tracking-wider text-black font-bold mb-6 pb-2 border-b border-gray-100">
-              Resumen del Pedido
+          <div className="md:col-span-3 bg-white border border-neutral-200 p-5 sm:p-6 rounded-xl shadow-xs">
+            <h2 className="text-sm font-bold text-[#090b0e] mb-5 pb-3 border-b border-neutral-200">
+              Resumen del pedido
             </h2>
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-neutral-200">
               {order.items.map((item, idx) => {
                 const selections = item.selections
-                  ? Object.entries(item.selections).map(([k, v]) => `${k}: ${v}`).join(', ')
+                  ? Object.entries(item.selections).map(([k, v]) => `${k}: ${v}`).join(' · ')
                   : '';
+                const team = TEAM_BY_SLUG[item.product.category];
                 return (
                   <li key={idx} className="py-4 flex justify-between gap-4 first:pt-0 last:pb-0">
                     <div>
-                      <p className="text-xs uppercase tracking-widest text-gray-400 font-semibold mb-0.5">{item.product.category}</p>
-                      <p className="text-sm font-semibold text-black">{item.product.name}</p>
+                      <p className="text-xs text-neutral-500 font-medium capitalize mb-0.5">
+                        {team?.name ?? item.product.category}
+                      </p>
+                      <p className="text-sm font-semibold text-[#090b0e]">{item.product.name}</p>
                       {selections && (
-                        <p className="text-xs text-gray-400 mt-0.5">{selections}</p>
+                        <p className="text-xs text-neutral-500 mt-0.5">{selections}</p>
                       )}
-                      <p className="text-xs text-gray-500 mt-1">{item.quantity}x ${item.product.price.toLocaleString('es-CO')}</p>
+                      <p className="text-xs text-neutral-500 mt-1 tabular-nums">
+                        {item.quantity} × ${item.product.price.toLocaleString('es-CO')}
+                      </p>
                     </div>
-                    <span className="text-sm font-bold text-black self-center" style={{ fontFamily: 'var(--font-dm-serif)' }}>
+                    <span className="text-sm font-bold text-[#090b0e] self-center tabular-nums whitespace-nowrap">
                       ${(item.product.price * item.quantity).toLocaleString('es-CO')}
                     </span>
                   </li>
@@ -191,109 +259,130 @@ function CheckoutSuccessContent() {
               })}
             </ul>
 
-            <div className="mt-6 pt-6 border-t border-gray-100 flex justify-between items-baseline">
-              <span className="text-xs uppercase tracking-widest text-gray-400">Total Facturado</span>
-              <span className="text-2xl text-brand-600 font-bold" style={{ fontFamily: 'var(--font-dm-serif)' }}>
+            <div className="mt-5 pt-5 border-t border-neutral-200 flex justify-between items-baseline">
+              <span className="text-sm font-semibold text-neutral-600">Total facturado</span>
+              <span
+                className="text-3xl text-[#090b0e] font-extrabold tabular-nums"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
                 ${order.totalPrice.toLocaleString('es-CO')}
               </span>
             </div>
           </div>
 
           {/* Column 2: Shipping Details */}
-          <div className="md:col-span-2 bg-white border border-gray-100 p-4 sm:p-6 md:p-8 rounded-xl shadow-sm flex flex-col gap-6">
+          <div className="md:col-span-2 bg-white border border-neutral-200 p-5 sm:p-6 rounded-xl shadow-xs flex flex-col gap-5">
             <div>
-              <h2 className="text-sm uppercase tracking-wider text-black font-bold mb-4 pb-2 border-b border-gray-100">
-                Información de Envío
+              <h2 className="text-sm font-bold text-[#090b0e] mb-4 pb-3 border-b border-neutral-200">
+                Información de envío
               </h2>
-              <div className="flex flex-col gap-3 text-xs">
+              <div className="flex flex-col gap-3 text-sm">
                 <div>
-                  <span className="text-gray-400 block">Destinatario</span>
-                  <span className="text-black font-medium text-sm">{order.shippingDetails.name}</span>
+                  <span className="text-xs text-neutral-500 block">Destinatario</span>
+                  <span className="text-[#090b0e] font-semibold">{order.shippingDetails.name}</span>
                 </div>
                 <div>
-                  <span className="text-gray-400 block">Dirección</span>
-                  <span className="text-black font-medium text-sm">{order.shippingDetails.address}</span>
+                  <span className="text-xs text-neutral-500 block">Dirección</span>
+                  <span className="text-[#090b0e] font-medium">{order.shippingDetails.address}</span>
                 </div>
                 <div>
-                  <span className="text-gray-400 block">Ciudad</span>
-                  <span className="text-black font-medium text-sm">
+                  <span className="text-xs text-neutral-500 block">Ciudad</span>
+                  <span className="text-[#090b0e] font-medium">
                     {order.shippingDetails.city}
                     {order.shippingDetails.department ? `, ${order.shippingDetails.department}` : ''}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-400 block">Celular</span>
-                  <span className="text-black font-medium text-sm">{order.shippingDetails.phone}</span>
+                  <span className="text-xs text-neutral-500 block">Celular</span>
+                  <span className="text-[#090b0e] font-medium tabular-nums">{order.shippingDetails.phone}</span>
                 </div>
                 <div>
-                  <span className="text-gray-400 block">Email de Notificación</span>
-                  <span className="text-black font-medium text-sm">{order.shippingDetails.email}</span>
+                  <span className="text-xs text-neutral-500 block">Correo de notificación</span>
+                  <span className="text-[#090b0e] font-medium break-all">{order.shippingDetails.email}</span>
                 </div>
               </div>
             </div>
 
-            <div className="pt-2 flex flex-col gap-3">
-
-              <Link href="/" className="block w-full bg-black hover:bg-neutral-900 text-white text-center py-4 text-xs font-semibold uppercase tracking-widest transition-colors">
+            <div className="pt-2 flex flex-col gap-2.5">
+              <Link
+                href={`/seguimiento?id=${encodeURIComponent(order.orderId)}`}
+                className="block w-full bg-[#c8a44d] hover:bg-[#d8b55d] text-[#090b0e] text-center py-3.5 rounded-lg text-sm font-bold transition-colors"
+              >
+                Rastrear mi pedido
+              </Link>
+              <Link
+                href="/"
+                className="block w-full bg-[#090b0e] hover:bg-[#181c22] text-white text-center py-3.5 rounded-lg text-sm font-bold transition-colors"
+              >
                 Seguir comprando
               </Link>
             </div>
           </div>
         </div>
+
         {/* Upsell */}
         {upsellProducts.length > 0 && (
-          <div className="mt-10">
+          <div className="mt-12">
             <div className="flex items-center gap-3 mb-5">
-              <div className="h-px flex-1 bg-gray-200" />
-              <h2 className="text-xs uppercase tracking-[0.2em] text-gray-400 font-bold shrink-0">
+              <div className="h-px flex-1 bg-neutral-200" />
+              <h2 className="text-xs uppercase tracking-[0.18em] text-neutral-500 font-bold shrink-0">
                 Completa el look
               </h2>
-              <div className="h-px flex-1 bg-gray-200" />
+              <div className="h-px flex-1 bg-neutral-200" />
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {upsellProducts.map(product => (
-                <Link
-                  key={product.id}
-                  href={`/producto/${product.id}`}
-                  className="group bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
-                >
-                  <div className="relative aspect-[3/4] bg-gray-50 overflow-hidden">
-                    {product.images?.[0] ? (
-                      <Image
-                        src={product.images[0]}
-                        alt={product.name}
-                        fill
-                        sizes="(max-width: 768px) 50vw, 33vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gray-100" />
-                    )}
-                  </div>
-                  <div className="p-3">
-                    <p className="text-[9px] uppercase tracking-widest text-brand-600 font-semibold mb-0.5">{product.category}</p>
-                    <p className="text-xs font-medium text-black leading-snug line-clamp-2">{product.name}</p>
-                    <p className="text-sm font-bold text-black mt-1.5" style={{ fontFamily: 'var(--font-dm-serif)' }}>
-                      ${product.price.toLocaleString('es-CO')}
-                    </p>
-                  </div>
-                </Link>
-              ))}
+              {upsellProducts.map((product) => {
+                const team = TEAM_BY_SLUG[product.category];
+                return (
+                  <Link
+                    key={product.id}
+                    href={`/producto/${product.id}`}
+                    className="group bg-white border border-neutral-200 hover:border-neutral-400 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-all"
+                  >
+                    <div className="relative aspect-[3/4] bg-neutral-100 overflow-hidden">
+                      {product.images?.[0] ? (
+                        <Image
+                          src={product.images[0]}
+                          alt={product.name}
+                          fill
+                          sizes="(max-width: 768px) 50vw, 33vw"
+                          className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-neutral-100" />
+                      )}
+                    </div>
+                    <div className="p-3.5">
+                      <p className="text-xs text-neutral-500 font-medium capitalize mb-0.5">
+                        {team?.name ?? product.category}
+                      </p>
+                      <p className="text-sm font-semibold text-[#090b0e] leading-snug line-clamp-2">
+                        {product.name}
+                      </p>
+                      <p className="text-sm font-bold text-[#090b0e] mt-1.5 tabular-nums">
+                        ${product.price.toLocaleString('es-CO')}
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }
 
 export default function CheckoutSuccessPage() {
   return (
-    <Suspense fallback={
-      <div className="flex-1 flex flex-col items-center justify-center py-24 bg-gray-50">
-        <div className="w-12 h-12 border-4 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="flex-1 flex flex-col items-center justify-center py-24 bg-[#f5f6f8]">
+          <div className="w-10 h-10 border-4 border-[#090b0e] border-t-transparent rounded-full animate-spin" />
+        </div>
+      }
+    >
       <CheckoutSuccessContent />
     </Suspense>
   );

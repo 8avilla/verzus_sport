@@ -4,6 +4,8 @@ import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import AnnouncementBar from './AnnouncementBar';
 import Header from './Header';
+import Footer from './Footer';
+import WhatsAppFloat from './WhatsAppFloat';
 
 const CartSidebar = dynamic(() => import('./CartSidebar'), { ssr: false });
 
@@ -19,11 +21,13 @@ export default function StoreShell({ children, announcement }: Props) {
   if (isAdmin) return <>{children}</>;
 
   return (
-    <div className="store-bg flex flex-col flex-1">
+    <div className="store-bg flex flex-col flex-1 min-h-screen">
       <AnnouncementBar text={announcement?.text} enabled={announcement?.enabled} />
       <Header />
       <CartSidebar />
       {children}
+      <Footer />
+      <WhatsAppFloat />
     </div>
   );
 }

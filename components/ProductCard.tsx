@@ -106,7 +106,6 @@ export default function ProductCard({ product, priority = false, delay = 0 }: Pr
   }
 
   const groups = product.variantGroups ?? [];
-  const sizeGroup = groups.find(g => g.name.toLowerCase().includes('talla'));
   const avail = getAvailableStock(product, selections);
   const isVariantOut = avail !== null && avail <= 0;
   const isDisabled = product.soldOut || isVariantOut;
@@ -117,14 +116,14 @@ export default function ProductCard({ product, priority = false, delay = 0 }: Pr
     <article
       ref={cardRef}
       style={{ animationDelay: `${delay}ms` }}
-      className={`group relative flex flex-col h-full rounded-xl overflow-hidden bg-white border border-neutral-200 hover:border-neutral-400 transition-colors duration-200 ${
+      className={`group relative flex flex-col h-full rounded-xl overflow-hidden bg-white border border-neutral-200 hover:border-neutral-400 hover:shadow-md transition-all duration-200 ${
         visible ? 'animate-fade-up' : 'opacity-0'
       }`}
     >
-      {/* Imagen limpia */}
+      {/* Imagen editorial 3:4 alineada arriba (object-top) */}
       <Link
         href={`/producto/${product.id}`}
-        className="block relative aspect-square overflow-hidden bg-[#f2f4f7] shrink-0"
+        className="block relative aspect-[3/4] overflow-hidden bg-[#f2f4f7] shrink-0"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         onMouseEnter={() => setHovered(true)}
@@ -135,7 +134,7 @@ export default function ProductCard({ product, priority = false, delay = 0 }: Pr
             src={currentImage}
             alt={product.name}
             fill
-            className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+            className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.03]"
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             priority={priority}
           />
@@ -143,170 +142,162 @@ export default function ProductCard({ product, priority = false, delay = 0 }: Pr
           <div className="w-full h-full bg-neutral-100" />
         )}
 
-        {/* Quick-Add por talla en desktop hover */}
-        {!product.soldOut && sizeGroup && sizeGroup.options.length > 0 && (
-          <div
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            className="hidden lg:flex flex-col gap-1.5 absolute inset-x-2.5 bottom-2.5 bg-[#090b0e]/92 backdrop-blur-sm rounded-lg p-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-opacity duration-200 z-10"
-          >
-            <div className="flex items-center justify-between text-xs text-neutral-300 font-medium px-0.5">
-              <span>Añadir talla</span>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setQuickOpen(true);
-                }}
-                className="text-[#e5d29c] hover:underline cursor-pointer"
-              >
-                Vista rápida
-              </button>
-            </div>
-            <div className="grid grid-cols-4 gap-1">
-              {sizeGroup.options.slice(0, 4).map((opt) => {
-                const optSel = { ...selections, [sizeGroup.name]: opt };
-                const optStock = usesVariantStock ? getAvailableStock(product, optSel) : null;
-                const optOut = optStock !== null && optStock <= 0;
-                return (
-                  <button
-                    key={opt}
-                    type="button"
-                    disabled={optOut}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setSelections(optSel);
-                      triggerAdd(optSel);
-                    }}
-                    className={`py-1 rounded-sm text-xs font-bold transition-colors duration-150 ${
-                      optOut
-                        ? 'bg-white/10 text-neutral-500 line-through cursor-not-allowed'
-                        : 'bg-white text-[#090b0e] hover:bg-[#c8a44d] cursor-pointer'
-                    }`}
-                  >
-                    {opt}
-                  </button>
-                );
-              })}
-            </div>
+        {/* Badges superiores */}
+        {!product.soldOut && product.freeShipping && (
+          <div className="absolute top-2.5 left-2.5 bg-emerald-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-md shadow-xs">
+            Envío gratis
           </div>
         )}
 
-        {/* Agotado */}
-        {product.soldOut && (
-          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-            <span className="bg-white text-[#090b0e] text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-sm">
-              Agotado
-            </span>
-          </div>
-        )}
-
-        {/* Estado semántico de stock */}
         {isLowStock && avail !== null && (
-          <div className={`absolute top-2.5 right-2.5 text-white text-xs font-semibold px-2 py-0.5 rounded-sm ${
+          <div className={`absolute top-2.5 right-2.5 text-white text-[11px] font-semibold px-2 py-0.5 rounded-md shadow-xs ${
             avail <= 2 ? 'bg-red-600' : 'bg-amber-600'
           }`}>
             {avail <= 2 ? `Último${avail === 1 ? '' : 's'} ${avail}` : `Solo ${avail}`}
           </div>
         )}
         {!isDisabled && product.lastUnits && !isLowStock && (
-          <div className="absolute top-2.5 right-2.5 bg-amber-600 text-white text-xs font-semibold px-2 py-0.5 rounded-sm">
+          <div className="absolute top-2.5 right-2.5 bg-amber-600 text-white text-[11px] font-semibold px-2 py-0.5 rounded-md shadow-xs">
             Últimas unidades
           </div>
         )}
 
+        {/* Agotado */}
+        {product.soldOut && (
+          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+            <span className="bg-white text-[#090b0e] text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-md">
+              Agotado
+            </span>
+          </div>
+        )}
+
+        {/* Vista rápida discreta solo en hover desktop (sin duplicar los selectores de abajo) */}
+        {!product.soldOut && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setQuickOpen(true);
+            }}
+            className="hidden lg:inline-flex items-center gap-1.5 absolute bottom-3 left-1/2 -translate-x-1/2 bg-[#090b0e]/90 hover:bg-[#090b0e] text-white backdrop-blur-xs text-xs font-semibold px-3.5 py-2 rounded-lg opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-lg cursor-pointer whitespace-nowrap z-10"
+          >
+            <svg className="w-3.5 h-3.5 text-[#e5d29c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            Vista rápida
+          </button>
+        )}
+
+        {/* Flechas solo en desktop hover */}
         {hasMultiple && (
           <>
             <button
+              type="button"
               onClick={prev}
               aria-label="Imagen anterior"
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-150 shadow-sm text-base font-medium cursor-pointer"
+              className="hidden lg:flex absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 shadow-sm text-base font-medium cursor-pointer"
             >
               ‹
             </button>
             <button
+              type="button"
               onClick={next}
               aria-label="Imagen siguiente"
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-150 shadow-sm text-base font-medium cursor-pointer"
+              className="hidden lg:flex absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 shadow-sm text-base font-medium cursor-pointer"
             >
               ›
             </button>
+
+            {/* Indicadores discretos en móvil */}
+            <div className="lg:hidden absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2 py-1 rounded-full bg-black/35 backdrop-blur-xs" aria-hidden="true">
+              {images.slice(0, 5).map((_, idx) => (
+                <span
+                  key={idx}
+                  className={`rounded-full transition-all ${
+                    idx === activeIdx ? 'w-3 h-1.5 bg-white' : 'w-1.5 h-1.5 bg-white/55'
+                  }`}
+                />
+              ))}
+            </div>
           </>
         )}
       </Link>
 
-      {/* Información tipográfica limpia */}
-      <div className="flex-1 flex flex-col p-4 gap-2">
+      {/* Información limpia */}
+      <div className="flex-1 flex flex-col p-3 sm:p-4 gap-2">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-xs font-medium text-neutral-500 capitalize">
+          <p className="text-[11px] sm:text-xs font-medium text-neutral-500 capitalize truncate">
             {team?.name ?? product.category.replace(/-/g, ' ')}
           </p>
-          <span className="text-base font-bold text-[#090b0e] tabular-nums">
+          <span className="text-sm sm:text-base font-bold text-[#090b0e] tabular-nums shrink-0">
             ${product.price.toLocaleString('es-CO')}
           </span>
         </div>
 
         <Link href={`/producto/${product.id}`} className="hover:text-neutral-600 transition-colors duration-150">
-          <h3 className="text-base font-semibold text-[#090b0e] leading-snug line-clamp-2 min-h-[2.75rem]">
+          <h3 className="text-sm sm:text-base font-semibold text-[#090b0e] leading-snug line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem]">
             {product.name}
           </h3>
         </Link>
 
-        {/* Variantes con controles segmentados */}
-        <div className="flex flex-col gap-2 mt-1">
-          {groups.map(group => (
-            <div key={group.name} className="flex items-center justify-between gap-2">
-              <span className="text-xs text-neutral-500 font-medium shrink-0">{group.name}</span>
-              <div className="inline-flex flex-wrap justify-end gap-1">
-                {group.options.map(opt => {
-                  const optStock = usesVariantStock
-                    ? getAvailableStock(product, { ...selections, [group.name]: opt })
-                    : null;
-                  const optOut = optStock !== null && optStock <= 0;
-                  const selected = selections[group.name] === opt;
-                  return (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => setSelections(prev => ({ ...prev, [group.name]: opt }))}
-                      className={`px-2 py-0.5 text-xs font-semibold rounded-sm transition-colors duration-150 cursor-pointer ${
-                        selected
-                          ? optOut
-                            ? 'bg-neutral-200 text-neutral-500 line-through'
-                            : 'bg-[#090b0e] text-white'
-                          : optOut
-                            ? 'text-neutral-300 line-through'
-                            : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  );
-                })}
+        {/* Variantes compactas con radio consistente rounded-md */}
+        {groups.length > 0 && (
+          <div className="flex flex-col gap-1.5 mt-auto pt-1">
+            {groups.map(group => (
+              <div key={group.name} className="flex items-center justify-between gap-1.5">
+                <span className="text-[11px] sm:text-xs text-neutral-500 font-medium shrink-0">{group.name}</span>
+                <div className="inline-flex flex-wrap justify-end gap-1">
+                  {group.options.map(opt => {
+                    const optStock = usesVariantStock
+                      ? getAvailableStock(product, { ...selections, [group.name]: opt })
+                      : null;
+                    const optOut = optStock !== null && optStock <= 0;
+                    const selected = selections[group.name] === opt;
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => setSelections(prev => ({ ...prev, [group.name]: opt }))}
+                        className={`px-2 py-0.5 text-[11px] sm:text-xs font-semibold rounded-md transition-colors duration-150 cursor-pointer ${
+                          selected
+                            ? optOut
+                              ? 'bg-neutral-200 text-neutral-500 line-through'
+                              : 'bg-[#090b0e] text-white'
+                            : optOut
+                              ? 'text-neutral-400 line-through bg-neutral-50'
+                              : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* CTA */}
-      <div className="px-4 pb-4 space-y-2">
+      <div className="px-3 pb-3 sm:px-4 sm:pb-4 space-y-1.5">
         {avail !== null && !product.soldOut && avail > 0 && avail <= LOW_STOCK_THRESHOLD && (
-          <p className="text-xs font-semibold text-amber-700 text-center">
-            {avail === 1 ? 'Última unidad en esta selección' : `Solo ${avail} disponibles en esta selección`}
+          <p className="text-[11px] sm:text-xs font-semibold text-amber-700 text-center">
+            {avail === 1 ? 'Última unidad en esta selección' : `Solo ${avail} disponibles`}
           </p>
         )}
         <button
           type="button"
           onClick={() => triggerAdd()}
           disabled={isDisabled}
-          className={`w-full py-2.5 text-sm font-bold rounded-lg transition-colors duration-150 select-none cursor-pointer disabled:cursor-not-allowed ${
+          className={`w-full py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-colors duration-150 select-none cursor-pointer disabled:cursor-not-allowed ${
             isDisabled
               ? 'bg-neutral-100 text-neutral-400'
               : added
                 ? 'bg-[#c8a44d] text-[#090b0e] btn-cart-added'
-                : 'bg-[#090b0e] hover:bg-[#1a1f27] text-white'
+                : 'bg-[#090b0e] hover:bg-[#181c22] text-white'
           }`}
         >
           {product.soldOut ? 'Agotado' : isVariantOut ? 'Sin talla' : added ? 'Añadido al carrito' : 'Añadir al carrito'}

@@ -14,15 +14,18 @@ function AccordionItem({
   onToggle: () => void;
 }) {
   return (
-    <div className="border-b border-gray-100 last:border-0">
+    <div className="border-b border-neutral-200 last:border-0">
       <button
         type="button"
         onClick={onToggle}
-        className="w-full flex items-center justify-between py-4 text-left"
+        aria-expanded={open}
+        className="w-full flex items-center justify-between py-4 text-left cursor-pointer group"
       >
-        <span className="text-sm font-semibold text-black">{section.label}</span>
+        <span className="text-sm font-semibold text-[#090b0e] group-hover:text-neutral-700 transition-colors">
+          {section.label}
+        </span>
         <svg
-          className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${open ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 text-neutral-500 transition-transform duration-200 shrink-0 ${open ? 'rotate-180' : ''}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -35,7 +38,7 @@ function AccordionItem({
           open ? 'max-h-96 pb-5' : 'max-h-0'
         }`}
       >
-        <div className="text-sm text-gray-600 leading-relaxed space-y-2">
+        <div className="text-sm text-neutral-600 leading-relaxed space-y-2">
           {section.content}
         </div>
       </div>
@@ -53,7 +56,7 @@ export default function ProductTabs({ description }: { description?: string }) {
       content: description ? (
         <p>{description}</p>
       ) : (
-        <p className="text-gray-400 italic">Sin descripción disponible.</p>
+        <p className="text-neutral-500 italic">Sin descripción disponible.</p>
       ),
     },
     {
@@ -62,10 +65,10 @@ export default function ProductTabs({ description }: { description?: string }) {
       content: (
         <>
           <p>
-            Diseño propio de <strong className="text-black">Verzus Sport</strong> (no oficial, sin afiliación con los clubes).
+            Diseño propio de <strong className="text-[#090b0e]">Verzus Sport</strong> (no oficial, sin afiliación con los clubes).
           </p>
           <p>
-            Tela deportiva fresca, resistente y cómoda para usar todo el día o en la cancha. Si dudas con tu talla, escríbenos por WhatsApp antes de pedir.
+            Tela deportiva fresca, resistente y cómoda para usar todo el día o en la cancha. Si dudas con tu talla, usa la calculadora o escríbenos por WhatsApp antes de pedir.
           </p>
         </>
       ),
@@ -76,8 +79,8 @@ export default function ProductTabs({ description }: { description?: string }) {
       content: (
         <>
           <p>
-            Tenemos stock en Colombia. Despachamos en <strong className="text-black">24 a 48 horas hábiles</strong> y te llega entre{' '}
-            <strong className="text-black">2 y 5 días hábiles</strong> según tu ciudad.
+            Tenemos stock en Colombia. Despachamos en <strong className="text-[#090b0e]">24 a 48 horas hábiles</strong> y te llega entre{' '}
+            <strong className="text-[#090b0e]">2 y 5 días hábiles</strong> según tu ciudad.
           </p>
           <p>Te enviamos el número de guía al correo para que puedas rastrear el paquete.</p>
         </>
@@ -85,7 +88,7 @@ export default function ProductTabs({ description }: { description?: string }) {
     },
     {
       id: 'garantia',
-      label: 'Cambios',
+      label: 'Cambios y garantía',
       content: (
         <p>
           Si necesitas cambiar de talla o hay algún defecto de fábrica, tienes 5 días hábiles desde que recibes tu pedido (la camiseta debe estar sin uso y con sus etiquetas).
@@ -95,13 +98,13 @@ export default function ProductTabs({ description }: { description?: string }) {
   ];
 
   return (
-    <div className="border-t border-gray-100">
-      {sections.map(s => (
+    <div className="border-t border-neutral-200">
+      {sections.map((s) => (
         <AccordionItem
           key={s.id}
           section={s}
           open={openId === s.id}
-          onToggle={() => setOpenId(prev => (prev === s.id ? null : s.id))}
+          onToggle={() => setOpenId((prev) => (prev === s.id ? null : s.id))}
         />
       ))}
     </div>
