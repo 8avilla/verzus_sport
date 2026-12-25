@@ -56,7 +56,7 @@ export default function Header() {
     }
   }
 
-  const waUrl = `https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent('Hola Verzus Sport, necesito asesoría para elegir mi camiseta.')}`;
+  const waUrl = `https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent('Hola Verzus, necesito asesoría para elegir mi camiseta.')}`;
 
   return (
     <header
@@ -81,19 +81,13 @@ export default function Header() {
         >
           <Image
             src="/images/logo_verzus.svg"
-            alt="Verzus Sport"
+            alt="Verzus"
             height={887}
             width={1774}
             sizes="140px"
-            className="h-6 sm:h-7 w-auto"
+            className="h-7 sm:h-8 w-auto"
             priority
           />
-          <span
-            className="text-xl sm:text-2xl italic font-extrabold tracking-wide text-[#b08924] leading-none -mt-0.5"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            Sport
-          </span>
         </Link>
 
         {/* Nav desktop */}

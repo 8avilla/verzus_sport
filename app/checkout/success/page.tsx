@@ -124,7 +124,7 @@ function CheckoutSuccessContent() {
     order.status === 'ENTREGADO';
   const isPending = order.status === 'PAGO PENDIENTE';
   const waHelpUrl = `https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent(
-    `Hola Verzus Sport, tuve un inconveniente con mi pedido ${order.orderId}. ¿Me pueden ayudar?`
+    `Hola Verzus, tuve un inconveniente con mi pedido ${order.orderId}. ¿Me pueden ayudar?`
   )}`;
 
   return (

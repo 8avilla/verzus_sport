@@ -33,7 +33,7 @@ const HIGHLIGHTS = [
 
 export default function QualityHighlights() {
   const waVideoUrl = `https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent(
-    'Hola Verzus Sport, ¿me pueden compartir un video o fotos de detalle de las camisetas disponibles?'
+    'Hola Verzus, ¿me pueden compartir un video o fotos de detalle de las camisetas disponibles?'
   )}`;
 
   return (

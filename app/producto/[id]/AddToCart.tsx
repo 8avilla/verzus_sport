@@ -44,7 +44,7 @@ export default function AddToCart({ product }: { product: Product }) {
 
   const selectionSummary = Object.values(selections).filter(Boolean).join(' · ');
   const waHref = `https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent(
-    `Hola Verzus Sport, tengo una consulta sobre "${product.name}"${selectionSummary ? ` (${selectionSummary})` : ''}.`
+    `Hola Verzus, tengo una consulta sobre "${product.name}"${selectionSummary ? ` (${selectionSummary})` : ''}.`
   )}`;
 
   function handleAdd() {

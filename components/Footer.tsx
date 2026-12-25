@@ -6,7 +6,7 @@ const PAYMENT_BADGES = ['Nequi', 'PSE', 'Visa / Mastercard', 'Bold'];
 
 export default function Footer() {
   const waUrl = `https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent(
-    'Hola Verzus Sport, tengo una consulta sobre las camisetas.'
+    'Hola Verzus, tengo una consulta sobre las camisetas.'
   )}`;
 
   return (
@@ -16,21 +16,15 @@ export default function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-10 border-b border-white/10">
           {/* Marca */}
           <div className="lg:col-span-5 space-y-4">
-            <Link href="/" className="inline-flex items-center gap-2 select-none">
+            <Link href="/" className="inline-flex items-center select-none">
               <Image
                 src="/images/logo_verzus.svg"
                 alt={BRAND.name}
                 height={887}
                 width={1774}
                 sizes="140px"
-                className="h-6 w-auto brightness-0 invert"
+                className="h-7 w-auto brightness-0 invert"
               />
-              <span
-                className="text-xl italic font-extrabold tracking-wide text-[#c8a44d] leading-none -mt-0.5"
-                style={{ fontFamily: 'var(--font-display)' }}
-              >
-                Sport
-              </span>
             </Link>
             <p className="text-sm text-neutral-300 leading-relaxed max-w-sm">
               Camisetas de fútbol con diseño propio inspiradas en la pasión colombiana. Stock inmediato y envío asegurado a todo el país.

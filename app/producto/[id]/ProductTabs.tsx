@@ -65,7 +65,7 @@ export default function ProductTabs({ description }: { description?: string }) {
       content: (
         <>
           <p>
-            Diseño propio de <strong className="text-[#090b0e]">Verzus Sport</strong> (no oficial, sin afiliación con los clubes).
+            Diseño propio de <strong className="text-[#090b0e]">Verzus</strong> (no oficial, sin afiliación con los clubes).
           </p>
           <p>
             Tela deportiva fresca, resistente y cómoda para usar todo el día o en la cancha. Si dudas con tu talla, usa la calculadora o escríbenos por WhatsApp antes de pedir.

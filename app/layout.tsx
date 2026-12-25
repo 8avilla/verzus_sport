@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   description:
     `${BRAND.name}: camisetas de fútbol con diseño propio. Stock disponible en Colombia y envíos a todo el país.`,
   keywords: [
-    'verzus', 'verzus sport', 'camisetas de futbol', 'camisetas diseños originales colombia',
+    'verzus', 'camisetas de futbol', 'camisetas diseños originales colombia',
     'camisetas futbol colombiano', 'ropa deportiva lujo', 'tienda futbol Colombia',
   ],
   authors: [{ name: BRAND.name }],

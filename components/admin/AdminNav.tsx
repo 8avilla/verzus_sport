@@ -204,7 +204,7 @@ export default function AdminNav() {
           const diff = newCount - prevNewOrdersRef.current;
           playNewOrderSound();
           if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-            new Notification('Verzus Sport', {
+            new Notification('Verzus', {
               body: `${diff} nuevo${diff > 1 ? 's' : ''} pedido${diff > 1 ? 's' : ''} recibido${diff > 1 ? 's' : ''}`,
               icon: '/icon.svg',
             });
@@ -227,7 +227,7 @@ export default function AdminNav() {
       <div className="px-5 py-4 border-b border-white/10">
         <Image
           src="/images/LOGO_VERZUS.png"
-          alt="Verzus Sport"
+          alt="Verzus"
           height={484}
           width={1166}
           sizes="80px"
@@ -333,7 +333,7 @@ export default function AdminNav() {
         <div className="flex items-center">
           <Image
             src="/images/LOGO_VERZUS.png"
-            alt="Verzus Sport"
+            alt="Verzus"
             height={484}
             width={1166}
             sizes="80px"

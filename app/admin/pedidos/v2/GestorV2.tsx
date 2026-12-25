@@ -493,7 +493,7 @@ export default function GestorV2({ initialOrders }: GestorV2Props) {
         <div class="guide">
           <div class="guide-head">
             <div>
-              <div class="store">Verzus Sport</div>
+              <div class="store">Verzus</div>
               <div class="date">${date}</div>
             </div>
             <div class="order-id">${order.orderId}</div>
@@ -524,7 +524,7 @@ export default function GestorV2({ initialOrders }: GestorV2Props) {
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Guías de envío — Verzus Sport</title>
+  <title>Guías de envío — Verzus</title>
   <style>
     @page { margin: 8mm; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -950,7 +950,7 @@ export default function GestorV2({ initialOrders }: GestorV2Props) {
                           />
                         </div>
                         <a
-                          href={`https://wa.me/57${editShipping.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${editShipping.name.split(' ')[0]}, te escribimos de Verzus Sport sobre tu pedido ${editingOrder.orderId}. `)}`}
+                          href={`https://wa.me/57${editShipping.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${editShipping.name.split(' ')[0]}, te escribimos de Verzus sobre tu pedido ${editingOrder.orderId}. `)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 bg-green-50 hover:bg-green-100 border border-green-200 text-green-700 px-3 py-1.5 rounded text-[11px] font-semibold transition-colors h-[34px]"

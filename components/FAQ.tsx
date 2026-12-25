@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 
 const WA_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '573002493031';
-const WA_PAGO_URL = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hola, tuve un problema con mi pago en Verzus Sport. ¿Me pueden ayudar?')}`;
+const WA_PAGO_URL = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hola, tuve un problema con mi pago en Verzus. ¿Me pueden ayudar?')}`;
 
 const FAQS = [
   {
@@ -34,7 +34,7 @@ const FAQS = [
   },
   {
     q: '¿Son camisetas oficiales de los equipos?',
-    a: 'No. Son diseños propios de Verzus Sport inspirados en los colores de cada equipo, sin afiliación con los clubes.',
+    a: 'No. Son diseños propios de Verzus inspirados en los colores de cada equipo, sin afiliación con los clubes.',
   },
   {
     q: '¿Se puede cambiar de talla?',

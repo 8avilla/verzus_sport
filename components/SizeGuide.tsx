@@ -79,7 +79,7 @@ export function SizeGuideContent({
     const prodSuffix = productName ? ` para "${productName}"` : '';
     window.open(
       `https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent(
-        `Hola, mido ${height}cm y peso ${weight}kg. ¿Me confirman si mi talla ideal${prodSuffix} en Verzus Sport (${current.label}) es ${recommended}?`
+        `Hola, mido ${height}cm y peso ${weight}kg. ¿Me confirman si mi talla ideal${prodSuffix} en Verzus (${current.label}) es ${recommended}?`
       )}`,
       '_blank',
       'noopener,noreferrer',

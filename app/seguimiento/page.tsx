@@ -404,7 +404,7 @@ function SeguimientoContent() {
 
   if (error || !order) {
     const waUrl = `https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent(
-      `Hola Verzus Sport, no encuentro el estado de mi pedido ${orderId}. ¿Me ayudan a revisarlo?`
+      `Hola Verzus, no encuentro el estado de mi pedido ${orderId}. ¿Me ayudan a revisarlo?`
     )}`;
     return (
       <div className="max-w-md mx-auto py-16 px-4 text-center animate-fade-in">

@@ -1,6 +1,6 @@
 export const BRAND = {
-  name: 'Verzus Sport',
-  shortName: 'Verzus Sport',
+  name: 'Verzus',
+  shortName: 'Verzus',
   tagline: 'Camisetas de fútbol en Colombia',
   domain: 'sport.verzus.co',
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://sport.verzus.co',
@@ -11,7 +11,7 @@ export const BRAND = {
   logo: '/images/LOGO_VERZUS.png',
   logoSvg: '/images/logo_verzus.svg',
   hero: '/images/hero_collage_verzus.jpg',
-  disclaimer: 'Nuestras camisetas son diseños propios de Verzus Sport (no oficiales ni afiliados a los clubes).',
+  disclaimer: 'Nuestras camisetas son diseños propios de Verzus (no oficiales ni afiliados a los clubes).',
 } as const;
 
 export interface TeamInfo {

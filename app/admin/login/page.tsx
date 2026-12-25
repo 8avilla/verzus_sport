@@ -40,7 +40,7 @@ export default function LoginPage() {
         <div className="mb-8">
           <Image
             src="/images/LOGO_VERZUS.png"
-            alt="Verzus Sport"
+            alt="Verzus"
             height={64}
             width={154}
             style={{ height: '64px', width: 'auto' }}
